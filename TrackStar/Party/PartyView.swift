@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 /// The game without cards: setup, then the table.
@@ -28,6 +29,8 @@ struct PartyTableView: View {
     let close: () -> Void
 
     @State private var dragOffset: CGSize = .zero
+    @Environment(\.openURL) private var openURL
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     /// The gap the card is dragged over.
     @State private var target: Int?
     @State private var timelineFrame: CGRect = .zero
@@ -113,14 +116,31 @@ struct PartyTableView: View {
         }
         .sensoryFeedback(.selection, trigger: target)
         .alert("Can't Play This Song", isPresented: problemBinding, presenting: party.music.problem) { problem in
-            Button("OK", role: .cancel) {
-                if case .notFound = problem {
-                    party.draw()
+            switch problem {
+            case .notAuthorized(.spotify):
+                Button("Connect Spotify") {
+                    Task {
+                        try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
+                        party.music.retry()
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            case .noDevice:
+                Button("Open Spotify") { openURL(SpotifyAccount.appURL) }
+                Button("Cancel", role: .cancel) {}
+            default:
+                Button("OK", role: .cancel) {
+                    if case .notFound = problem {
+                        party.draw()
+                    }
                 }
             }
         } message: { problem in
             switch problem {
-            case let .notFound(track): Text("“\(track.title)” by \(track.artist) isn't on Apple Music. Here comes another song.")
+            case let .notFound(track): Text("“\(track.title)” by \(track.artist) isn't on \(MusicService.current.name). Here comes another song.")
+            case .notAuthorized(.appleMusic): Text("TrackStar needs access to Apple Music to play songs. Allow it in the Settings app.")
+            case .notAuthorized(.spotify): Text("Connect your Spotify account to play songs.")
+            case .noDevice: Text("Spotify plays the songs in its app. Open Spotify, come back and tap play.")
             case let .message(text): Text(text)
             default: Text("Something went wrong.")
             }
@@ -570,7 +590,7 @@ struct MiniCard: View {
         track.album.flatMap { albumOrder?[$0] }
     }
 
-    /// "1963 · Track 2"; the track number once Apple Music found the song on this album.
+    /// "1963 · Track 2"; the track number once the music service found the song on this album.
     private var albumDetail: String {
         [track.year.map(String.init), trackNumbers[track.number].map { "Track \($0)" }]
             .compactMap { $0 }

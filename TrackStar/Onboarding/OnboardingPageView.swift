@@ -14,8 +14,10 @@ struct OnboardingPage {
     var style: Style = .welcome
 }
 
-struct OnboardingPageView: View {
+struct OnboardingPageView<Accessory: View>: View {
     let page: OnboardingPage
+    /// Below the description, e.g. a choice to make on this page.
+    @ViewBuilder var accessory: Accessory
 
     /// Drives the staggered entrance (hero → title → description).
     @State private var appeared = false
@@ -58,6 +60,11 @@ struct OnboardingPageView: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
+
+            accessory
+                .frame(maxWidth: 420)
+                .padding(.horizontal, 24)
+                .modifier(StaggeredEntrance(isVisible: appeared, delay: 0.32))
 
             Spacer()
             Spacer()
@@ -115,6 +122,12 @@ struct OnboardingPageView: View {
         try? await Task.sleep(for: .milliseconds(220))
         guard !Task.isCancelled else { return }
         effectTrigger += 1
+    }
+}
+
+extension OnboardingPageView where Accessory == EmptyView {
+    init(page: OnboardingPage) {
+        self.init(page: page) { EmptyView() }
     }
 }
 

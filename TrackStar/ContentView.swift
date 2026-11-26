@@ -1,3 +1,4 @@
+import AuthenticationServices
 import CodeScanner
 import SQLiteData
 import SwiftUI
@@ -11,6 +12,9 @@ struct ContentView: View {
     @State private var game = GameModel()
     @State private var showingLibrary = false
     @State private var showingSettings = false
+
+    @Environment(\.openURL) private var openURL
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     @FetchOne(Dataset.where(\.isActive)) private var activeDataset: Dataset?
 
@@ -65,7 +69,7 @@ struct ContentView: View {
                     SongCard(track: track, song: game.song)
                     if let url = game.song?.url {
                         Link(destination: url) {
-                            Label("Open in Apple Music", systemImage: "music.note")
+                            Label("Open in \(MusicService.current.name)", systemImage: "music.note")
                                 .labelStyle(.titleAndIcon)
                                 .font(.subheadline.weight(.semibold))
                         }
@@ -202,7 +206,10 @@ struct ContentView: View {
         case .unknownCode: "Not a TrackStar Card"
         case .missingDataset: "Song Pack Not Downloaded"
         case .missingCard: "Card Not Found"
-        case .notFound: "Song Not on Apple Music"
+        case .notFound: "Song Not Found"
+        case .notAuthorized(.appleMusic): "No Access to Apple Music"
+        case .notAuthorized(.spotify): "Spotify Not Connected"
+        case .noDevice: "Open Spotify"
         case .message, nil: "Something Went Wrong"
         }
     }
@@ -216,7 +223,13 @@ struct ContentView: View {
         case let .missingCard(number):
             String(localized: "\(activeDataset?.displayName ?? String(localized: "The song pack")) has no card number \(number).")
         case let .notFound(track):
-            String(localized: "“\(track.title)” by \(track.artist) couldn't be found. Here's the card anyway.")
+            String(localized: "“\(track.title)” by \(track.artist) couldn't be found on \(MusicService.current.name). Here's the card anyway.")
+        case .notAuthorized(.appleMusic):
+            String(localized: "TrackStar needs access to Apple Music to play songs. Allow it in the Settings app.")
+        case .notAuthorized(.spotify):
+            String(localized: "Connect your Spotify account to play songs.")
+        case .noDevice:
+            String(localized: "Spotify plays the songs in its app. Open Spotify, come back and tap play.")
         case let .message(text):
             text
         }
@@ -224,10 +237,22 @@ struct ContentView: View {
 
     @ViewBuilder
     private func problemActions(_ problem: GameModel.Problem) -> some View {
-        if case let .missingDataset(name) = problem {
+        switch problem {
+        case let .missingDataset(name):
             Button("Download") { Task { await game.download(name) } }
             Button("Cancel", role: .cancel) {}
-        } else {
+        case .notAuthorized(.spotify):
+            Button("Connect Spotify") {
+                Task {
+                    try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
+                    game.retry()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        case .noDevice:
+            Button("Open Spotify") { openURL(SpotifyAccount.appURL) }
+            Button("Cancel", role: .cancel) {}
+        default:
             Button("OK", role: .cancel) {}
         }
     }

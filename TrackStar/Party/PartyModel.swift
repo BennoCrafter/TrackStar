@@ -18,7 +18,7 @@ struct PartySave: Codable {
     var players: [PartyPlayer] = []
     /// Card numbers already drawn, so no song comes twice.
     var played: Set<Int> = []
-    /// Card number → its track number on the album, from Apple Music. Optional: saves from before it decode.
+    /// Card number → its track number on the album, from the music service. Optional: saves from before it decode.
     var trackNumbers: [Int: Int]?
 }
 

@@ -1,14 +1,13 @@
-import MusicKit
 import SwiftUI
 
 /// The back of a printed card: artist, year and title on the gradient of its 5-year period.
 struct SongCard: View {
     let track: Track
-    let song: Song?
+    let song: FoundSong?
 
-    /// The card's year; Apple Music's date is often a remaster's.
+    /// The card's year; the service's date is often a remaster's.
     private var year: Int? {
-        track.year ?? song?.releaseDate.map { Calendar.current.component(.year, from: $0) }
+        track.year ?? song?.releaseYear
     }
 
     var body: some View {
@@ -52,11 +51,16 @@ struct SongCard: View {
         .aspectRatio(1, contentMode: .fit)
         .background(PeriodGradient.gradient(for: year), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay(alignment: .topTrailing) {
-            if let artwork = song?.artwork {
-                ArtworkImage(artwork, width: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .shadow(radius: 6)
-                    .padding(14)
+            if let artwork = song?.artworkURL {
+                AsyncImage(url: artwork) { image in
+                    image.resizable()
+                } placeholder: {
+                    Color.white.opacity(0.15)
+                }
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .shadow(radius: 6)
+                .padding(14)
             }
         }
         .shadow(color: PeriodGradient.colors(for: year).0.opacity(0.5), radius: 24, y: 12)

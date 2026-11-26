@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SQLiteData
 import SwiftUI
 
@@ -11,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.winningScore) private var winningScore = PartyModel.defaultWinningScore
     @AppStorage(SettingsKey.wrongCostsPoint) private var wrongCostsPoint = true
     @AppStorage(SettingsKey.nameTheSong) private var nameTheSong = true
+    @AppStorage(SettingsKey.musicService) private var musicService = MusicService.appleMusic
 
     @FetchOne(Dataset.where(\.isActive)) private var activeDataset: Dataset?
     @State private var showingReleaseNotes = false
@@ -18,6 +20,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                musicSection
                 gameSection
                 partyRulesSection
                 developerSection
@@ -38,6 +41,26 @@ struct SettingsView: View {
     }
 
     // MARK: - Sections
+
+    private var musicSection: some View {
+        Section {
+            Picker(selection: $musicService) {
+                ForEach(MusicService.allCases) { service in
+                    Text(service.name).tag(service)
+                }
+            } label: {
+                Label("Play With", systemImage: "music.note")
+            }
+
+            if musicService == .spotify {
+                SpotifyConnectionRow()
+            }
+        } header: {
+            Text("Music")
+        } footer: {
+            Text(musicService.requirement)
+        }
+    }
 
     private var gameSection: some View {
         Section {
@@ -153,6 +176,62 @@ struct SettingsView: View {
             }
         } header: {
             Text("About")
+        }
+    }
+}
+
+/// Connect or disconnect the Spotify account.
+struct SpotifyConnectionRow: View {
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    @State private var account = SpotifyAccount.shared
+    @State private var isConnecting = false
+    @State private var error: String?
+
+    var body: some View {
+        Group {
+            if account.isConnected {
+                LabeledContent {
+                    Button("Disconnect", role: .destructive, action: account.disconnect)
+                } label: {
+                    Label("Spotify Connected", systemImage: "checkmark.circle.fill")
+                }
+            } else {
+                Button {
+                    connect()
+                } label: {
+                    LabeledContent {
+                        if isConnecting {
+                            ProgressView()
+                        }
+                    } label: {
+                        Label("Connect Spotify", systemImage: "link")
+                    }
+                }
+                .disabled(isConnecting || !SpotifyAccount.isConfigured)
+            }
+        }
+        .alert("Couldn't Connect Spotify", isPresented: Binding(get: { error != nil }, set: {
+            if !$0 {
+                error = nil
+            }
+        })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(error ?? "")
+        }
+    }
+
+    private func connect() {
+        isConnecting = true
+        Task {
+            defer { isConnecting = false }
+            do {
+                try await SpotifyAccount.shared.connect(using: webAuthenticationSession)
+            } catch ASWebAuthenticationSessionError.canceledLogin {
+                // Closed the login sheet.
+            } catch {
+                self.error = error.localizedDescription
+            }
         }
     }
 }
