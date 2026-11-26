@@ -1892,6 +1892,246 @@
           }
         }
       }
+    },
+    "Playing full songs needs a subscription." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ganze Songs brauchst du ein Abo."
+          }
+        }
+      }
+    },
+    "Needs Spotify Premium and the Spotify app on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht Spotify Premium und die Spotify-App auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "Not connected to the music service." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mit dem Musikdienst verbunden."
+          }
+        }
+      }
+    },
+    "Open the Spotify app to play songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Spotify-App, um Songs abzuspielen."
+          }
+        }
+      }
+    },
+    "Playing songs with Spotify needs Spotify Premium." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Abspielen mit Spotify brauchst du Spotify Premium."
+          }
+        }
+      }
+    },
+    "Coming Soon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bald verfügbar"
+          }
+        }
+      }
+    },
+    "Not available in this version yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser Version noch nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Open in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ öffnen"
+          }
+        }
+      }
+    },
+    "Song Not Found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song nicht gefunden"
+          }
+        }
+      }
+    },
+    "No Access to Apple Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Zugriff auf Apple Music"
+          }
+        }
+      }
+    },
+    "Spotify Not Connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify nicht verbunden"
+          }
+        }
+      }
+    },
+    "Open Spotify" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify öffnen"
+          }
+        }
+      }
+    },
+    "“%@” by %@ couldn't be found on %@. Here's the card anyway." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ von %2$@ wurde auf %3$@ nicht gefunden. Hier ist trotzdem die Karte."
+          }
+        }
+      }
+    },
+    "Connect your Spotify account to play songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dein Spotify-Konto, um Songs abzuspielen."
+          }
+        }
+      }
+    },
+    "Spotify plays the songs in its app. Open Spotify, come back and tap play." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify spielt die Songs in seiner App ab. Öffne Spotify, komm zurück und tippe auf Abspielen."
+          }
+        }
+      }
+    },
+    "Connect Spotify" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify verbinden"
+          }
+        }
+      }
+    },
+    "Couldn't play the song. (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Song konnte nicht abgespielt werden. (%@)"
+          }
+        }
+      }
+    },
+    "Your Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Musik"
+          }
+        }
+      }
+    },
+    "Pick where the songs play. You can change it later in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, wo die Songs laufen. Du kannst das später in den Einstellungen ändern."
+          }
+        }
+      }
+    },
+    "“%@” by %@ isn't on %@. Here comes another song." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ von %2$@ ist nicht auf %3$@. Hier kommt ein anderer Song."
+          }
+        }
+      }
+    },
+    "Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik"
+          }
+        }
+      }
+    },
+    "Spotify Connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify verbunden"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennen"
+          }
+        }
+      }
+    },
+    "Couldn't Connect Spotify" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify konnte nicht verbunden werden"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

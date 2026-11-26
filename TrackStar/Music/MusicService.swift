@@ -9,22 +9,22 @@ enum MusicService: String, CaseIterable, Identifiable {
         rawValue
     }
 
-    /// The service picked in Settings; Apple Music for everyone from before Spotify.
+    /// The service picked in Settings; Apple Music for everyone from before Spotify, or while it isn't available.
     static var current: MusicService {
-        UserDefaults.standard.string(forKey: SettingsKey.musicService).flatMap(MusicService.init) ?? .appleMusic
+        let picked = UserDefaults.standard.string(forKey: SettingsKey.musicService).flatMap(MusicService.init)
+        guard let picked, picked.isAvailable else { return .appleMusic }
+        return picked
+    }
+
+    /// Spotify needs the client ID of a Spotify developer app, which this build may not have.
+    var isAvailable: Bool {
+        self != .spotify || SpotifyAccount.isConfigured
     }
 
     var name: String {
         switch self {
         case .appleMusic: "Apple Music"
         case .spotify: "Spotify"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .appleMusic: "applelogo"
-        case .spotify: "dot.radiowaves.left.and.right"
         }
     }
 

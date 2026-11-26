@@ -11,7 +11,7 @@ final class SpotifyAccount {
     static let shared = SpotifyAccount()
 
     /// From the Spotify developer dashboard. Its redirect URIs must include `redirectURI`.
-    static let clientID = ""
+    nonisolated static let clientID = ""
     static let redirectURI = "trackstar://spotify-callback"
     /// Opens the Spotify app, which then shows up as a device to play on.
     static let appURL = URL(string: "spotify:")!
@@ -21,12 +21,14 @@ final class SpotifyAccount {
 
     @ObservationIgnored private var accessToken: String?
     @ObservationIgnored private var expiresAt: Date = .distantPast
+    /// Shared by concurrent callers: two refreshes with the same token could revoke each other.
+    @ObservationIgnored private var refresh: Task<Void, Error>?
 
     private init() {
         isConnected = Keychain.read(Self.refreshTokenKey) != nil
     }
 
-    static var isConfigured: Bool {
+    nonisolated static var isConfigured: Bool {
         !clientID.isEmpty
     }
 
@@ -82,13 +84,24 @@ final class SpotifyAccount {
             return accessToken
         }
         guard let refreshToken = Keychain.read(Self.refreshTokenKey) else { throw MusicError.notAuthorized }
-        try await requestToken([
-            "grant_type": "refresh_token",
-            "refresh_token": refreshToken,
-            "client_id": Self.clientID,
-        ])
+        let refresh = refresh ?? Task {
+            defer { self.refresh = nil }
+            try await requestToken([
+                "grant_type": "refresh_token",
+                "refresh_token": refreshToken,
+                "client_id": Self.clientID,
+            ])
+        }
+        self.refresh = refresh
+        try await refresh.value
         guard let accessToken else { throw MusicError.notAuthorized }
         return accessToken
+    }
+
+    /// After a 401 the token is dead even if it hasn't expired; the next request refreshes it.
+    func invalidateAccessToken() {
+        accessToken = nil
+        expiresAt = .distantPast
     }
 
     private struct TokenResponse: Decodable {
@@ -105,10 +118,16 @@ final class SpotifyAccount {
         body.queryItems = form.map { URLQueryItem(name: $0.key, value: $0.value) }
         request.httpBody = body.percentEncodedQuery?.data(using: .utf8)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            // A revoked or expired refresh token: the user has to connect again.
-            if form["grant_type"] == "refresh_token" {
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await URLSession.shared.data(for: request)
+        } catch {
+            throw MusicError.failed(error.localizedDescription)
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else {
+            // A revoked or expired refresh token: the user has to connect again. A server hiccup isn't one.
+            if form["grant_type"] == "refresh_token", status == 400 {
                 disconnect()
                 throw MusicError.notAuthorized
             }

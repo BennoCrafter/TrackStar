@@ -244,7 +244,8 @@ struct ContentView: View {
         case .notAuthorized(.spotify):
             Button("Connect Spotify") {
                 Task {
-                    try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
+                    // Retrying after a canceled login would only show this alert again.
+                    guard (try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)) != nil else { return }
                     game.retry()
                 }
             }
