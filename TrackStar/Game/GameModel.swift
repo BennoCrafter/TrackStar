@@ -9,8 +9,7 @@ enum SettingsKey {
     static let devMode = "devMode"
     /// Party rules.
     static let winningScore = "winningScore"
-    static let wrongCostsPoint = "wrongCostsPoint"
-    static let nameTheSong = "nameTheSong"
+    static let wildTracks = "wildTracks"
     /// A `MusicService` raw value.
     static let musicService = "musicService"
 }
@@ -47,7 +46,13 @@ final class GameModel {
     private(set) var switchedTo: String?
     var problem: Problem?
 
+    /// A mode's own snippet length (Intro Only, Quick Draw's snippets); nil: the one from Settings.
+    var limit: TimeInterval?
+
     var duration: TimeInterval {
+        if let limit {
+            return limit
+        }
         let value = UserDefaults.standard.double(forKey: SettingsKey.playbackDuration)
         return value > 0 ? value : 30
     }

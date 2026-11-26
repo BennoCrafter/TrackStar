@@ -10,8 +10,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.randomStart) private var randomStart = false
     @AppStorage(SettingsKey.devMode) private var devMode = false
     @AppStorage(SettingsKey.winningScore) private var winningScore = PartyModel.defaultWinningScore
-    @AppStorage(SettingsKey.wrongCostsPoint) private var wrongCostsPoint = true
-    @AppStorage(SettingsKey.nameTheSong) private var nameTheSong = true
+    @AppStorage(SettingsKey.wildTracks) private var wildTracks = true
     @AppStorage(SettingsKey.musicService) private var musicService = MusicService.appleMusic
 
     @FetchOne(Dataset.where(\.isActive)) private var activeDataset: Dataset?
@@ -88,21 +87,17 @@ struct SettingsView: View {
                 LabeledContent {
                     Text("\(winningScore)").monospacedDigit()
                 } label: {
-                    Label("Points to Win", systemImage: "trophy")
+                    Label("Cards to Win", systemImage: "trophy")
                 }
             }
 
-            Toggle(isOn: $wrongCostsPoint) {
-                Label("Lose a Point When Wrong", systemImage: "minus.circle")
-            }
-
-            Toggle(isOn: $nameTheSong) {
-                Label("Name the Song First", systemImage: "checklist")
+            Toggle(isOn: $wildTracks) {
+                Label("Wild Tracks", systemImage: "sparkles")
             }
         } header: {
             Text("Party Rules")
         } footer: {
-            Text("For the Party Game. With “Name the Song First”, a player picks the right title and artist out of three before placing the card.")
+            Text("Cards to Win counts the cards won in Classic, besides the first one. Wild Tracks shake up about every sixth song in Classic and Quick Draw.")
         }
     }
 
