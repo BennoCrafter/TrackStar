@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SQLiteData
 import SwiftUI
 
@@ -9,8 +10,8 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.randomStart) private var randomStart = false
     @AppStorage(SettingsKey.devMode) private var devMode = false
     @AppStorage(SettingsKey.winningScore) private var winningScore = PartyModel.defaultWinningScore
-    @AppStorage(SettingsKey.wrongCostsPoint) private var wrongCostsPoint = true
-    @AppStorage(SettingsKey.nameTheSong) private var nameTheSong = true
+    @AppStorage(SettingsKey.wildTracks) private var wildTracks = true
+    @AppStorage(SettingsKey.musicService) private var musicService = MusicService.appleMusic
 
     @FetchOne(Dataset.where(\.isActive)) private var activeDataset: Dataset?
     @State private var showingReleaseNotes = false
@@ -18,6 +19,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                musicSection
                 gameSection
                 partyRulesSection
                 developerSection
@@ -38,6 +40,20 @@ struct SettingsView: View {
     }
 
     // MARK: - Sections
+
+    private var musicSection: some View {
+        Section {
+            MusicServicePicker(selection: $musicService)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+
+            if musicService == .spotify {
+                SpotifyConnectionRow()
+            }
+        } header: {
+            Text("Music")
+        }
+    }
 
     private var gameSection: some View {
         Section {
@@ -65,21 +81,17 @@ struct SettingsView: View {
                 LabeledContent {
                     Text("\(winningScore)").monospacedDigit()
                 } label: {
-                    Label("Points to Win", systemImage: "trophy")
+                    Label("Cards to Win", systemImage: "trophy")
                 }
             }
 
-            Toggle(isOn: $wrongCostsPoint) {
-                Label("Lose a Point When Wrong", systemImage: "minus.circle")
-            }
-
-            Toggle(isOn: $nameTheSong) {
-                Label("Name the Song First", systemImage: "checklist")
+            Toggle(isOn: $wildTracks) {
+                Label("Wild Tracks", systemImage: "sparkles")
             }
         } header: {
             Text("Party Rules")
         } footer: {
-            Text("For the Party Game. With “Name the Song First”, a player picks the right title and artist out of three before placing the card.")
+            Text("Cards to Win counts the cards won in Classic, besides the first one. Wild Tracks shake up about every sixth song in Classic and Quick Draw.")
         }
     }
 
@@ -153,6 +165,62 @@ struct SettingsView: View {
             }
         } header: {
             Text("About")
+        }
+    }
+}
+
+/// Connect or disconnect the Spotify account.
+struct SpotifyConnectionRow: View {
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    @State private var account = SpotifyAccount.shared
+    @State private var isConnecting = false
+    @State private var error: String?
+
+    var body: some View {
+        Group {
+            if account.isConnected {
+                LabeledContent {
+                    Button("Disconnect", role: .destructive, action: account.disconnect)
+                } label: {
+                    Label("Spotify Connected", systemImage: "checkmark.circle.fill")
+                }
+            } else {
+                Button {
+                    connect()
+                } label: {
+                    LabeledContent {
+                        if isConnecting {
+                            ProgressView()
+                        }
+                    } label: {
+                        Label("Connect Spotify", systemImage: "link")
+                    }
+                }
+                .disabled(isConnecting || !SpotifyAccount.isConfigured)
+            }
+        }
+        .alert("Couldn't Connect Spotify", isPresented: Binding(get: { error != nil }, set: {
+            if !$0 {
+                error = nil
+            }
+        })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(error ?? "")
+        }
+    }
+
+    private func connect() {
+        isConnecting = true
+        Task {
+            defer { isConnecting = false }
+            do {
+                try await SpotifyAccount.shared.connect(using: webAuthenticationSession)
+            } catch ASWebAuthenticationSessionError.canceledLogin {
+                // Closed the login sheet.
+            } catch {
+                self.error = error.localizedDescription
+            }
         }
     }
 }

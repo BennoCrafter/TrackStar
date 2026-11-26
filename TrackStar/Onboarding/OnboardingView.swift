@@ -1,3 +1,4 @@
+import AuthenticationServices
 import MusicKit
 import SQLiteData
 import SwiftUI
@@ -7,11 +8,14 @@ struct OnboardingView: View {
 
     @State private var step: Step = .welcome
     @State private var isMovingForward = true
+    @AppStorage(SettingsKey.musicService) private var musicService = MusicService.appleMusic
+
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    /// Welcome → how to play → Apple Music access → pick a dataset → done.
+    /// Welcome → how to play → pick and allow a music service → pick a dataset → done.
     private enum Step: Int, CaseIterable {
         case welcome, howToPlay, music, datasets, done
 
@@ -19,9 +23,9 @@ struct OnboardingView: View {
             self == .datasets ? "Get a Song Pack" : ""
         }
 
-        var continueTitle: LocalizedStringKey {
+        func continueTitle(for service: MusicService) -> LocalizedStringKey {
             switch self {
-            case .music: "Allow Apple Music"
+            case .music: service == .spotify ? "Connect Spotify" : "Allow Apple Music"
             case .done: "Start Playing"
             default: "Continue"
             }
@@ -123,11 +127,13 @@ struct OnboardingView: View {
         case .music:
             OnboardingPageView(
                 page: OnboardingPage(
-                    imageName: "applelogo",
-                    title: "Apple Music",
-                    description: "The songs play through Apple Music, so TrackStar needs access. Playing full songs needs a subscription."
+                    imageName: "headphones",
+                    title: "Your Music",
+                    description: "Pick where the songs play. You can change it later in Settings."
                 )
-            )
+            ) {
+                MusicServicePicker(selection: $musicService)
+            }
 
         case .datasets:
             DatasetLibraryView()
@@ -181,7 +187,7 @@ struct OnboardingView: View {
     @ViewBuilder
     private var continueButton: some View {
         let button = Button(action: handleContinueTap) {
-            Text(step.continueTitle)
+            Text(step.continueTitle(for: musicService))
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -233,7 +239,10 @@ struct OnboardingView: View {
     private func handleContinueTap() {
         if step == .music {
             Task {
-                _ = await MusicAuthorization.request()
+                switch musicService {
+                case .appleMusic: _ = await MusicAuthorization.request()
+                case .spotify: try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
+                }
                 advance()
             }
         } else {

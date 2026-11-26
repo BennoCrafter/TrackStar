@@ -1,23 +1,30 @@
 import SQLiteData
 import SwiftUI
 
-/// A new game without cards: who plays, then which dataset.
+/// What a new game starts with.
+struct PartySetup {
+    /// In seat order.
+    var players: [PartyPlayer]
+    var datasetIDs: [String]
+}
+
+/// A new game without cards: who plays, in which order, then which song packs.
 struct PartySetupView: View {
-    let start: (PartyModel) -> Void
+    let mode: PartyMode
+    let start: (PartySetup) throws -> Void
     let close: () -> Void
 
     @FetchAll(Player.order(by: \.name)) private var saved: [Player]
-    @FetchAll(Dataset.order(by: \.displayName)) private var datasets: [Dataset]
-    /// In the order they were picked: the order of the score bar.
+    /// In the order they were picked; reordered as seats.
     @State private var selected: [String] = []
+    @State private var rookies: Set<String> = []
     @State private var newName = ""
     @FocusState private var isAdding: Bool
-    @State private var showingLibrary = false
-    @State private var error: String?
 
     var body: some View {
         NavigationStack {
             List {
+                rulesSection
                 Section {
                     TextField("Add a player", text: $newName)
                         .focused($isAdding)
@@ -29,7 +36,7 @@ struct PartySetupView: View {
                                 Text(player.name)
                                 Spacer()
                                 if selected.contains(player.name) {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(mode.tint)
                                 }
                             }
                         }
@@ -39,52 +46,109 @@ struct PartySetupView: View {
                 } header: {
                     Text("Players")
                 } footer: {
-                    Text("Players are remembered for the next game. Swipe left to forget one.")
+                    Text("\(Text(mode.playerLabel)). Players are remembered for the next game. Swipe left to forget one.")
                 }
             }
-            .navigationTitle("Who Plays?")
+            .navigationTitle(mode.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: close)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    NavigationLink("Next") { datasetList }
-                        .disabled(selected.isEmpty)
+                    NavigationLink("Next") {
+                        if mode.hasTurns {
+                            seats
+                        } else {
+                            PackPicker(mode: mode) { try start(PartySetup(players: players, datasetIDs: $0)) }
+                        }
+                    }
+                    .disabled(!mode.players.contains(selected.count))
                 }
             }
+        }
+        .tint(mode.tint)
+        #if DEBUG
+            .task {
+                if let setup = Demo.setup {
+                    try? start(setup)
+                }
+            }
+        #endif
+    }
+
+    private var players: [PartyPlayer] {
+        selected.map { PartyPlayer(name: $0, isRookie: rookies.contains($0), timeline: []) }
+    }
+
+    private var rulesSection: some View {
+        Section {
+            ForEach(Array(mode.rules.enumerated()), id: \.offset) { index, rule in
+                Label { Text(rule) } icon: {
+                    Text("\(index + 1)")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .frame(width: 22, height: 22)
+                        .background(mode.tint, in: Circle())
+                }
+                .font(.subheadline)
+            }
+        } header: {
+            Label { Text(mode.tagline) } icon: { Image(systemName: mode.systemImage) }
         }
     }
 
-    private var datasetList: some View {
+    /// Issue #10: everyone sits in the order the phone goes round, so whose turn it is is plain.
+    private var seats: some View {
         List {
             Section {
-                ForEach(datasets) { dataset in
-                    Button { begin(dataset.id) } label: {
-                        LabeledContent(dataset.displayName, value: "\(dataset.songCount) songs")
+                ForEach(selected, id: \.self) { name in
+                    HStack(spacing: 12) {
+                        Text("\((selected.firstIndex(of: name) ?? 0) + 1)")
+                            .font(.headline.monospacedDigit())
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(mode.tint, in: Circle())
+                        Text(name)
+                        Spacer()
+                        if mode.hasLevels {
+                            Button {
+                                rookies.formSymmetricDifference([name])
+                            } label: {
+                                Text(rookies.contains(name) ? "Rookie" : "Pro")
+                                    .font(.caption.bold())
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
+                                    .background((rookies.contains(name) ? Color.yellow : .secondary).opacity(0.25), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Rookies see the era's color as a hint.")
+                        }
                     }
-                    .foregroundStyle(.primary)
                 }
+                .onMove { selected.move(fromOffsets: $0, toOffset: $1) }
+            } header: {
+                Text("Seat Order")
             } footer: {
-                if datasets.isEmpty {
-                    Text("Download a song pack to play.")
-                }
+                Text(mode.hasLevels
+                    ? "Sit around the table in this order; the phone goes round. Drag to reorder. Tap Pro or Rookie: rookies see the era's color as a hint."
+                    : "Sit around the table in this order; the phone goes round. Drag to reorder.")
             }
             Section {
-                Button("Get Song Packs") { showingLibrary = true }
+                Button("Shuffle Seats", systemImage: "shuffle") {
+                    withAnimation { selected.shuffle() }
+                }
             }
         }
-        .navigationTitle("Which Songs?")
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Who Sits Where?")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showingLibrary) { DatasetLibrarySheet() }
-        .alert("Can't Start", isPresented: Binding(get: { error != nil }, set: {
-            if !$0 {
-                error = nil
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                NavigationLink("Next") {
+                    PackPicker(mode: mode) { try start(PartySetup(players: players, datasetIDs: $0)) }
+                }
             }
-        })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(error ?? "")
         }
     }
 
@@ -112,6 +176,8 @@ struct PartySetupView: View {
     private func toggle(_ name: String) {
         if let index = selected.firstIndex(of: name) {
             selected.remove(at: index)
+        } else if mode.players.upperBound == 1 {
+            selected = [name]
         } else {
             selected.append(name)
         }
@@ -125,10 +191,87 @@ struct PartySetupView: View {
             try? database.write { db in try Player.find(player.id).delete().execute(db) }
         }
     }
+}
 
-    private func begin(_ datasetID: String) {
+/// One or more song packs, mixed into one deck (issue #6).
+struct PackPicker: View {
+    let mode: PartyMode
+    let start: ([String]) throws -> Void
+
+    @FetchAll(Dataset.order(by: \.displayName)) private var datasets: [Dataset]
+    @State private var picked: Set<String> = []
+    @State private var showingLibrary = false
+    @State private var error: String?
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(datasets) { dataset in
+                    Button {
+                        picked.formSymmetricDifference([dataset.id])
+                    } label: {
+                        HStack(spacing: 12) {
+                            DatasetIcon(name: dataset.displayName, icon: dataset.icon)
+                            VStack(alignment: .leading) {
+                                Text(dataset.displayName)
+                                Text("\(dataset.songCount) songs").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: picked.contains(dataset.id) ? "checkmark.circle.fill" : "circle")
+                                .font(.title3)
+                                .foregroundStyle(picked.contains(dataset.id) ? mode.tint : .secondary)
+                                .contentTransition(.symbolEffect(.replace))
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                }
+            } footer: {
+                if datasets.isEmpty {
+                    Text("Download a song pack to play.")
+                } else {
+                    Text("Pick several to mix them into one deck. Mixed artist packs are placed by year.")
+                }
+            }
+            Section {
+                Button("Get Song Packs") { showingLibrary = true }
+            }
+        }
+        .navigationTitle("Which Songs?")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            Button(action: begin) {
+                Text(picked.count > 1 ? "Start with \(picked.count) Packs" : "Start")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .disabled(picked.isEmpty)
+            .padding()
+        }
+        .sheet(isPresented: $showingLibrary) { DatasetLibrarySheet() }
+        .onAppear {
+            if picked.isEmpty, let active = datasets.first(where: \.isActive) ?? datasets.first {
+                picked = [active.id]
+            }
+        }
+        .alert("Can't Start", isPresented: Binding(get: { error != nil }, set: {
+            if !$0 {
+                error = nil
+            }
+        })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(error ?? "")
+        }
+    }
+
+    private func begin() {
         do {
-            try start(PartyModel.start(players: selected, datasetID: datasetID))
+            // The order of the list, so a saved game finds the same deck.
+            try start(datasets.map(\.id).filter(picked.contains))
         } catch {
             self.error = error.localizedDescription
         }

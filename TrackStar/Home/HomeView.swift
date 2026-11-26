@@ -1,7 +1,8 @@
 import SwiftUI
 
-enum GameMode {
-    case classic, newParty, resumeParty
+enum GameMode: Hashable {
+    case cardGame, resumeClassic, online
+    case party(PartyMode)
 }
 
 /// Home or one of the modes. Also shows what comes once per launch: release notes, new datasets.
@@ -16,24 +17,36 @@ struct RootView: View {
     var body: some View {
         ZStack {
             switch mode {
-            case .classic: ContentView(openedURL: $openedURL) { mode = nil }
-            case .newParty: PartyView(resume: false) { mode = nil }
-            case .resumeParty: PartyView(resume: true) { mode = nil }
+            case .cardGame: ContentView(openedURL: $openedURL) { mode = nil }
+            case .resumeClassic: PartyView(resume: true) { mode = nil }
+            case .party(.classic): PartyView(resume: false) { mode = nil }
+            case .party(.quickDraw): QuickDrawView { mode = nil }
+            case .party(.jamSession): JamSessionView { mode = nil }
+            case .party(.yearBet): YearBetView { mode = nil }
+            case .party(.higherLower): HigherLowerView { mode = nil }
+            case .online: OnlineView { mode = nil }
             case nil: HomeView(mode: $mode)
             }
         }
         .animation(.default, value: mode)
         .onOpenURL { url in
             // A card has no place in a game without cards.
-            guard mode == nil || mode == .classic else { return }
+            guard mode == nil || mode == .cardGame else { return }
             openedURL = url
-            mode = .classic
+            mode = .cardGame
         }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showingReleaseNotes, onDismiss: showNewDatasetsIfNeeded) { ReleaseNotesSheet() }
         // The capture list reads newDatasets in body; without it the sheet keeps the initial empty array.
         .sheet(isPresented: $showingNewDatasets) { [newDatasets] in NewDatasetsSheet(datasets: newDatasets) }
         .task {
+            GameCenter.shared.authenticate()
+            #if DEBUG
+                if let demo = await Demo.start() {
+                    mode = demo
+                    return
+                }
+            #endif
             showReleaseNotesIfNeeded()
             newDatasets = await NewDatasetsSheet.check()
             showNewDatasetsIfNeeded()
@@ -64,15 +77,15 @@ struct HomeView: View {
             ZStack {
                 TintedBackground()
                 ScrollView {
-                    VStack(spacing: 16) {
-                        Text("New Game")
-                            .font(.largeTitle.bold())
-                            .padding(.bottom, 8)
-                        modeButton("Card Game", detail: "Play with printed cards: scan one, hear the song, place it.", systemImage: "qrcode.viewfinder", mode: .classic)
-                        modeButton("Party Game", detail: "No cards needed: the phone picks the songs and keeps everyone's timeline and points.", systemImage: "person.3.fill", mode: .newParty)
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("TrackStar").font(.system(size: 44, weight: .black, design: .rounded))
+                            Text("Guess the release year. Build the timeline.").foregroundStyle(.secondary)
+                        }
+                        .padding(.bottom, 8)
                         if savedGame != nil {
-                            Button { mode = .resumeParty } label: {
-                                Label("Continue Game", systemImage: "play.fill")
+                            Button { mode = .resumeClassic } label: {
+                                Label("Continue Classic", systemImage: "play.fill")
                                     .font(.headline)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
@@ -82,17 +95,28 @@ struct HomeView: View {
                             .controlSize(.large)
                             .tint(.white)
                             .foregroundStyle(.black)
-                            .padding(.top, 8)
                         }
+                        side("Side A · Party", detail: "One phone, passed around the room.")
+                        ForEach([PartyMode.classic, .quickDraw, .jamSession, .yearBet]) { party in
+                            modeCard(party.title, tagline: party.tagline, meta: "\(Text(party.playerLabel)) · \(Text(party.length))",
+                                     systemImage: party.systemImage, tint: party.tint, mode: .party(party))
+                        }
+                        side("Side B · Solo, Cards & Online", detail: nil)
+                        modeCard(PartyMode.higherLower.title, tagline: PartyMode.higherLower.tagline, meta: "1 player · Daily Mix",
+                                 systemImage: PartyMode.higherLower.systemImage, tint: PartyMode.higherLower.tint, mode: .party(.higherLower))
+                        modeCard("Card Game", tagline: "Printed cards on the table. Any group.", meta: "Scan, listen, place",
+                                 systemImage: "qrcode.viewfinder", tint: .purple, mode: .cardGame)
+                        modeCard("Play Online", tagline: "Quick Draw, everyone on their own phone.", meta: "Game Center · 2–6 players",
+                                 systemImage: "globe", tint: .blue, mode: .online)
                     }
                     .padding(24)
-                    .frame(maxWidth: 500)
+                    .frame(maxWidth: 560)
                     .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
                         Label("Settings", systemImage: "gearshape.fill")
                     }
@@ -103,22 +127,42 @@ struct HomeView: View {
         }
     }
 
-    private func modeButton(_ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String, mode: GameMode) -> some View {
+    private func side(_ title: LocalizedStringKey, detail: LocalizedStringKey?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.footnote.weight(.heavy)).textCase(.uppercase).kerning(1.2).foregroundStyle(.secondary)
+            if let detail {
+                Text(detail).font(.footnote).foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.top, 14)
+    }
+
+    private func modeCard(_ title: LocalizedStringKey, tagline: LocalizedStringKey, meta: LocalizedStringKey,
+                          systemImage: String, tint: Color, mode: GameMode) -> some View {
         Button { self.mode = mode } label: {
             HStack(spacing: 16) {
                 Image(systemName: systemImage)
-                    .font(.largeTitle)
-                    .frame(width: 56)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.title2.bold())
-                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 54, height: 54)
+                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .shadow(color: tint.opacity(0.5), radius: 10, y: 4)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.title3.bold())
+                    Text(tagline).font(.subheadline).foregroundStyle(.secondary)
+                    Text(meta).font(.caption.weight(.medium)).foregroundStyle(tint)
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
             }
             .multilineTextAlignment(.leading)
-            .padding(20)
+            .padding(16)
             .frame(maxWidth: .infinity)
-            .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.08))
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
     }

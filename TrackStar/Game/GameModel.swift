@@ -1,4 +1,3 @@
-import MusicKit
 import SQLiteData
 import SwiftUI
 
@@ -10,8 +9,9 @@ enum SettingsKey {
     static let devMode = "devMode"
     /// Party rules.
     static let winningScore = "winningScore"
-    static let wrongCostsPoint = "wrongCostsPoint"
-    static let nameTheSong = "nameTheSong"
+    static let wildTracks = "wildTracks"
+    /// A `MusicService` raw value.
+    static let musicService = "musicService"
 }
 
 /// One round: scan a card → listen → reveal → next card.
@@ -26,6 +26,10 @@ final class GameModel {
         case missingDataset(String)
         case missingCard(Int)
         case notFound(Track)
+        /// No Apple Music access, or no Spotify account connected.
+        case notAuthorized(MusicService)
+        /// Spotify found no device to play on.
+        case noDevice
         case message(String)
 
         var id: String {
@@ -35,14 +39,20 @@ final class GameModel {
 
     private(set) var phase: Phase = .scanning
     private(set) var track: Track?
-    private(set) var song: Song?
+    private(set) var song: FoundSong?
     private(set) var elapsed: TimeInterval = 0
     private(set) var isPlaying = false
     /// Shown briefly when a card switched the active dataset.
     private(set) var switchedTo: String?
     var problem: Problem?
 
+    /// A mode's own snippet length (Intro Only, Quick Draw's snippets); nil: the one from Settings.
+    var limit: TimeInterval?
+
     var duration: TimeInterval {
+        if let limit {
+            return limit
+        }
         let value = UserDefaults.standard.double(forKey: SettingsKey.playbackDuration)
         return value > 0 ? value : 30
     }
@@ -50,9 +60,11 @@ final class GameModel {
     /// Where in the song the snippet starts; replay jumps back here.
     @ObservationIgnored private var startOffset: TimeInterval = 0
     @ObservationIgnored private var pendingCode: CardCode?
-    @ObservationIgnored private var queuedSong: MusicItemID?
+    /// The card that couldn't play for lack of access; `retry` plays it once connected.
+    @ObservationIgnored private var retryTrack: Track?
     @ObservationIgnored private var ticker: Task<Void, Never>?
-    @ObservationIgnored private let player = ApplicationMusicPlayer.shared
+    /// Replaced on the next card when the service changes in Settings.
+    @ObservationIgnored private var player: any MusicPlayer = MusicService.current.makePlayer()
 
     // MARK: - Scan
 
@@ -108,12 +120,21 @@ final class GameModel {
             phase = .listening
             return
         }
-        guard await MusicAuthorization.request() == .authorized else {
+        if player.service != MusicService.current {
+            player.stop()
+            player = MusicService.current.makePlayer()
+        }
+        let song: FoundSong?
+        do {
+            try await player.authorize()
+            song = try await player.find(track)
+        } catch {
             reset()
-            problem = .message(String(localized: "TrackStar needs access to Apple Music to play songs. Allow it in the Settings app."))
+            retryTrack = track
+            show(error)
             return
         }
-        guard let song = await Self.find(track) else {
+        guard let song else {
             phase = .revealed // nothing to play, but the card can still be shown
             problem = .notFound(track)
             return
@@ -122,6 +143,13 @@ final class GameModel {
         startOffset = randomOffset(in: song)
         phase = .listening
         await play(from: startOffset)
+    }
+
+    /// Plays the card again that failed for lack of access, e.g. after connecting Spotify.
+    func retry() {
+        guard let track = retryTrack else { return }
+        retryTrack = nil
+        play(track)
     }
 
     /// Downloads the dataset of the card that was just scanned, then plays that card.
@@ -171,7 +199,7 @@ final class GameModel {
     /// Back to the scanner for the next card.
     func next() {
         player.stop()
-        queuedSong = nil
+        retryTrack = nil
         reset()
     }
 
@@ -187,15 +215,9 @@ final class GameModel {
     private func play(from offset: TimeInterval) async {
         guard let song else { return }
         do {
-            if queuedSong != song.id {
-                player.queue = [song]
-                queuedSong = song.id
-            }
-            try await player.prepareToPlay()
-            player.playbackTime = offset
-            try await player.play()
+            try await player.play(song, from: offset)
         } catch {
-            problem = .message(String(localized: "Couldn't play the song. Playing needs an Apple Music subscription. (\(error.localizedDescription))"))
+            show(error)
             return
         }
         isPlaying = true
@@ -224,25 +246,25 @@ final class GameModel {
         ticker?.cancel()
     }
 
-    private func randomOffset(in song: Song) -> TimeInterval {
+    private func show(_ error: Error) {
+        switch error {
+        case MusicError.notAuthorized:
+            problem = .notAuthorized(player.service)
+        case MusicError.noDevice:
+            problem = .noDevice
+        case let MusicError.failed(message) where player.service == .appleMusic:
+            problem = .message(String(localized: "Couldn't play the song. Playing needs an Apple Music subscription. (\(message))"))
+        case let MusicError.failed(message):
+            problem = .message(String(localized: "Couldn't play the song. (\(message))"))
+        default:
+            problem = .message(String(localized: "Couldn't play the song. (\(error.localizedDescription))"))
+        }
+    }
+
+    private func randomOffset(in song: FoundSong) -> TimeInterval {
         guard UserDefaults.standard.bool(forKey: SettingsKey.randomStart), let length = song.duration else { return 0 }
         // Keep clear of intros and fade-outs.
         let latest = length - duration - 10
         return latest > 10 ? .random(in: 10 ... latest) : 0
-    }
-
-    /// The catalog search ranks by popularity, so prefer a result by the card's artist, on the card's album.
-    private static func find(_ track: Track) async -> Song? {
-        var request = MusicCatalogSearchRequest(term: "\(track.title) \(track.artist)", types: [Song.self])
-        request.limit = 5
-        guard let songs = try? await request.response().songs else { return nil }
-        let artist = track.artist.lowercased()
-        let byArtist = songs.filter { song in
-            let name = song.artistName.lowercased()
-            return name.contains(artist) || artist.contains(name)
-        }
-        return byArtist.first { song in
-            track.album.map { song.albumTitle?.localizedCaseInsensitiveContains($0) == true } ?? false
-        } ?? byArtist.first ?? songs.first
     }
 }

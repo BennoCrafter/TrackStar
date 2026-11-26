@@ -1,9 +1,16 @@
 import SwiftUI
 
 /// The end of a game: the trophy, the winner, the standings, and confetti all over.
+/// Every mode uses it: `players` with their score, as the mode counts it.
 struct WinnerView: View {
-    let winner: PartyPlayer
-    let players: [PartyPlayer]
+    struct Standing: Hashable {
+        var name: String
+        var score: Int
+    }
+
+    let title: String
+    let subtitle: String
+    let players: [Standing]
     let finish: () -> Void
 
     @State private var appeared = false
@@ -12,8 +19,8 @@ struct WinnerView: View {
     /// Where the bursts go, as fractions of the screen.
     @State private var spots = (0 ..< 7).map { _ in CGPoint(x: .random(in: 0.1 ... 0.9), y: .random(in: 0.15 ... 0.6)) }
 
-    private var standings: [PartyPlayer] {
-        players.sorted { ($0.score, $0.timeline.count) > ($1.score, $1.timeline.count) }
+    private var standings: [Standing] {
+        players.sorted { $0.score > $1.score }
     }
 
     var body: some View {
@@ -33,18 +40,18 @@ struct WinnerView: View {
                             .symbolEffect(.bounce.up, options: .repeat(.periodic(delay: 1.2)), isActive: appeared)
                             .scaleEffect(appeared ? 1 : 0.1)
                             .rotationEffect(.degrees(appeared ? 0 : -45))
-                        Text("\(winner.name) wins!")
+                        Text(title)
                             .font(.system(size: unit * 0.1, weight: .black, design: .rounded))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
-                        Text("\(winner.score) points · \(winner.timeline.count) cards in the timeline")
+                        Text(subtitle)
                             .font(unit > 450 ? .title3 : .subheadline)
                             .foregroundStyle(.secondary)
                     }
                     .offset(y: appeared ? 0 : unit * 0.3)
 
                     VStack(alignment: .leading, spacing: unit * 0.025) {
-                        ForEach(Array(standings.enumerated()), id: \.element.id) { rank, player in
+                        ForEach(Array(standings.enumerated()), id: \.offset) { rank, player in
                             HStack(spacing: 12) {
                                 Text(rank < 3 ? ["🥇", "🥈", "🥉"][rank] : "\(rank + 1).")
                                     .frame(width: unit * 0.08)
@@ -96,11 +103,6 @@ struct WinnerView: View {
 }
 
 #Preview {
-    let track = Track(id: 1, datasetID: "hitster", number: 1, title: "You Can Call Me Al", artist: "Paul Simon", year: 1986)
-    let players = [
-        PartyPlayer(name: "Anna", score: 10, timeline: Array(repeating: track, count: 11)),
-        PartyPlayer(name: "Ben", score: 7, timeline: [track]),
-        PartyPlayer(name: "Clara", score: 4, timeline: [track]),
-    ]
-    WinnerView(winner: players[0], players: players) {}
+    WinnerView(title: "Anna wins!", subtitle: "10 cards in the timeline",
+               players: [.init(name: "Anna", score: 10), .init(name: "Ben", score: 7), .init(name: "Clara", score: 4)]) {}
 }
