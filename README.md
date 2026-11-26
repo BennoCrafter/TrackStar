@@ -28,6 +28,9 @@
 *   **Custom Datasets:** Create your own song datasets using the provided `generate.py` backend script.
 *   **Apple Music Integration:** Play the songs using Apple Music.
 *   **Hitster cards support:** Choose between your own printed cards or use the original Hitster card set.
+*   **Game modes:** TrackStar Classic (challenge, stars, steal), Quick Draw (buzzer race), Jam Session (co-op), Year Bet, Higher or Lower (solo, with a Daily Mix), and the Card Game with printed cards. Wild Tracks shake up Classic and Quick Draw.
+*   **Online:** Quick Draw over Game Center, everyone on their own phone.
+*   **Spotify:** Play the songs with Spotify Premium instead of Apple Music (needs a Spotify client ID in `SpotifyAccount.clientID`).
 
 ## Creating Custom Datasets
 
