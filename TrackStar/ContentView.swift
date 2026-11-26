@@ -12,6 +12,10 @@ struct ContentView: View {
     @State private var game = GameModel()
     @State private var showingLibrary = false
     @State private var showingSettings = false
+    @AppStorage("cardRules") private var rules = CardRules.classic
+    @AppStorage("cardCounter") private var counter = 0
+    /// Rookies peek at the era: the background takes the song's colors for a moment.
+    @State private var peeking = false
 
     @Environment(\.openURL) private var openURL
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
@@ -28,7 +32,12 @@ struct ContentView: View {
                     .id(game.phase)
             }
             .animation(.spring(response: 0.5, dampingFraction: 0.85), value: game.phase)
-            .safeAreaInset(edge: .bottom) { bottomButton }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 12) {
+                    tableHelpers
+                    bottomButton
+                }
+            }
             .overlay(alignment: .top) { switchedBanner }
             .toolbar { toolbar }
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -146,7 +155,66 @@ struct ContentView: View {
     }
 
     private var background: some View {
-        TintedBackground(year: game.phase == .revealed ? game.track?.year : nil)
+        TintedBackground(year: game.phase == .revealed || (peeking && game.phase == .listening) ? game.track?.year : nil)
+    }
+
+    /// The rules picked before the first scan, their counter, and the rookie peek.
+    private var tableHelpers: some View {
+        HStack(spacing: 10) {
+            Menu {
+                Picker("Rules", selection: $rules) {
+                    ForEach(CardRules.allCases) { rules in
+                        Label(rules.title, systemImage: rules.systemImage).tag(rules)
+                    }
+                }
+            } label: {
+                Label(rules.title, systemImage: rules.systemImage)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.white.opacity(0.12), in: Capsule())
+            }
+            .onChange(of: rules) { counter = rules.counterStart }
+            Spacer(minLength: 0)
+            if let symbol = rules.counterSymbol {
+                HStack(spacing: 4) {
+                    Button { counter = max(0, counter - 1) } label: { Image(systemName: "minus") }
+                        .accessibilityLabel("Fewer")
+                    Label("\(counter)", systemImage: symbol)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .foregroundStyle(rules == .classic ? .yellow : .red)
+                        .frame(minWidth: 52)
+                    Button { counter = min(rules.counterMax, counter + 1) } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("More")
+                }
+                .font(.subheadline.weight(.bold))
+                .buttonStyle(.plain)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(.white.opacity(0.12), in: Capsule())
+                .sensoryFeedback(.selection, trigger: counter)
+            } else {
+                Text("Exact 3 · Closest 2 · ±3 1")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            if game.phase == .listening {
+                Button {
+                    withAnimation { peeking.toggle() }
+                } label: {
+                    Image(systemName: peeking ? "lightbulb.fill" : "lightbulb")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.yellow)
+                        .frame(width: 36, height: 36)
+                        .background(.white.opacity(0.12), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Rookie hint: peek at the era's color")
+            }
+        }
+        .padding(.horizontal, 24)
+        .onChange(of: game.phase) { peeking = false }
     }
 
     @ViewBuilder
