@@ -43,21 +43,15 @@ struct SettingsView: View {
 
     private var musicSection: some View {
         Section {
-            Picker(selection: $musicService) {
-                ForEach(MusicService.allCases) { service in
-                    Text(service.name).tag(service)
-                }
-            } label: {
-                Label("Play With", systemImage: "music.note")
-            }
+            MusicServicePicker(selection: $musicService)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
 
             if musicService == .spotify {
                 SpotifyConnectionRow()
             }
         } header: {
             Text("Music")
-        } footer: {
-            Text(musicService.requirement)
         }
     }
 

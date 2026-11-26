@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// Plays through the Spotify Web API on one of the account's devices, usually the Spotify app on
 /// this phone. Spotify doesn't report the position continuously, so the player keeps its own clock.
@@ -121,16 +121,31 @@ final class SpotifyPlayer: MusicPlayer {
         startedAt = .now
     }
 
-    /// The active device, else a phone or tablet: most likely this one.
+    /// A device to play on. Without any, opens the Spotify app, which shows up as one a moment later.
     private func findDevice() async throws -> String {
+        if let id = try await availableDevice() {
+            return id
+        }
+        guard await UIApplication.shared.open(SpotifyAccount.appURL) else { throw MusicError.noDevice }
+        // TrackStar suspends while Spotify is in front; the loop carries on once the user comes back.
+        for _ in 0 ..< 10 {
+            try await Task.sleep(for: .seconds(1))
+            if let id = try await availableDevice() {
+                return id
+            }
+        }
+        throw MusicError.noDevice
+    }
+
+    /// The active device, else a phone or tablet: most likely this one.
+    private func availableDevice() async throws -> String? {
         let data = try await send("GET", api.appending(path: "me/player/devices"))
         let devices = try JSONDecoder().decode(DevicesResponse.self, from: data).devices.filter { !$0.is_restricted }
         let device = devices.first(where: \.is_active)
             ?? devices.first { $0.type == "Smartphone" || $0.type == "Tablet" }
             ?? devices.first
-        guard let id = device?.id else { throw MusicError.noDevice }
-        deviceID = id
-        return id
+        deviceID = device?.id
+        return deviceID
     }
 
     func pause() {
@@ -157,7 +172,7 @@ final class SpotifyPlayer: MusicPlayer {
     }
 
     @discardableResult
-    private func send(_ method: String, _ url: URL, json: [String: Any]? = nil) async throws -> Data {
+    private func send(_ method: String, _ url: URL, json: [String: Any]? = nil, isRetry: Bool = false) async throws -> Data {
         var request = URLRequest(url: url)
         request.httpMethod = method
         try request.setValue("Bearer \(await account.validAccessToken())", forHTTPHeaderField: "Authorization")
@@ -165,17 +180,27 @@ final class SpotifyPlayer: MusicPlayer {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: json)
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await URLSession.shared.data(for: request)
+        } catch {
+            throw MusicError.failed(error.localizedDescription)
+        }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard !(200 ..< 300).contains(status) else { return data }
 
         let detail = try? JSONDecoder().decode(APIError.self, from: data).error
-        switch (status, detail?.reason) {
-        case (401, _):
+        switch status {
+        case 401 where !isRetry:
+            // Revoked before its expiry; a fresh token from the refresh token usually works.
+            account.invalidateAccessToken()
+            return try await send(method, url, json: json, isRetry: true)
+        case 401:
             throw MusicError.notAuthorized
-        case (404, "NO_ACTIVE_DEVICE"), (404, nil) where url.path().contains("/me/player"):
+        case 404 where url.path().contains("/me/player"):
+            // NO_ACTIVE_DEVICE, or the device ID went stale.
             throw MusicError.noDevice
-        case (403, "PREMIUM_REQUIRED"):
+        case 403 where detail?.reason == "PREMIUM_REQUIRED":
             throw MusicError.failed(String(localized: "Playing songs with Spotify needs Spotify Premium."))
         default:
             throw MusicError.failed(detail?.message ?? "HTTP \(status)")
