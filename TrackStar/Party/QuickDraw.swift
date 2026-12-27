@@ -35,8 +35,18 @@ struct QuickDrawState: Codable, Hashable {
     var round = 0
     var albumOrder: [String: Int]?
 
+    private var lengths: [TimeInterval] {
+        wild == .introOnly ? Self.introSnippets : Self.snippets
+    }
+
+    /// Where the song pauses in this stage, from its start.
     var snippet: TimeInterval {
-        (wild == .introOnly ? Self.introSnippets : Self.snippets)[stage]
+        lengths[stage]
+    }
+
+    /// Where the last stage paused, so where this one carries on.
+    var snippetStart: TimeInterval {
+        stage > 0 ? lengths[stage - 1] : 0
     }
 
     var winner: Int? {
@@ -50,6 +60,9 @@ struct QuickDrawState: Codable, Hashable {
 
 enum QuickDrawAction: Codable, Hashable {
     case next
+    /// The round's song isn't on a player's music service. With the round, so it's skipped once
+    /// even when several phones miss it.
+    case skip(round: Int)
     case buzz(player: Int)
     case answer(player: Int, track: Track.ID)
     case place(player: Int, slot: Int)
@@ -111,14 +124,9 @@ final class QuickDrawModel {
         var new = state
         switch (action, state.phase) {
         case (.next, .ready), (.next, .revealed):
-            guard new.winner == nil, let card = deck.draw(played: &played, keep: new.players.flatMap(\.timeline)) else { return }
-            new.card = card
-            new.options = deck.options(for: card, count: 4) ?? [card]
-            new.stage = 0
-            new.lockedOut = []
-            new.wild = WildTrack.roll(from: WildTrack.quickDraw)
-            new.round += 1
-            new.phase = .playing
+            guard new.winner == nil, drawSong(&new, from: deck) else { return }
+        case let (.skip(round), .playing), let (.skip(round), .blind):
+            guard round == new.round, drawSong(&new, from: deck) else { return }
         case let (.buzz(player), .playing) where !new.lockedOut.contains(player):
             new.phase = .buzzed(player)
         case let (.answer(player, id), .buzzed(buzzer)) where player == buzzer:
@@ -146,6 +154,18 @@ final class QuickDrawModel {
         update(new)
     }
 
+    private func drawSong(_ new: inout QuickDrawState, from deck: Deck) -> Bool {
+        guard let card = deck.draw(played: &played, keep: new.players.flatMap(\.timeline)) else { return false }
+        new.card = card
+        new.options = deck.options(for: card, count: 4) ?? [card]
+        new.stage = 0
+        new.lockedOut = []
+        new.wild = WildTrack.roll(from: WildTrack.quickDraw)
+        new.round += 1
+        new.phase = .playing
+        return true
+    }
+
     /// The next snippet, or the blind placement once everyone's out or the song's done.
     private func advance(_ new: inout QuickDrawState) {
         if new.lockedOut.count < new.players.count, new.stage + 1 < QuickDrawState.snippets.count {
@@ -164,7 +184,14 @@ final class QuickDrawModel {
         let (round, stage) = (state.round, state.stage)
         clock = Task { [weak self] in
             guard let self else { return }
-            try? await Task.sleep(for: .seconds(state.snippet - (stage > 0 ? QuickDrawState.snippets[stage - 1] : 0) + QuickDrawState.pause))
+            // The clock waits for the song to load, or a slow connection eats the first snippet.
+            // At most 10 seconds: online, the others may already hear it.
+            for _ in 0 ..< 50 where music.track?.id != state.card?.id || music.phase == .loading {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled else { return }
+            }
+            assert(state.snippet > state.snippetStart)
+            try? await Task.sleep(for: .seconds(state.snippet - state.snippetStart + QuickDrawState.pause))
             guard !Task.isCancelled, state.phase == .playing, state.round == round, state.stage == stage else { return }
             var new = state
             advance(&new)
@@ -232,7 +259,7 @@ struct QuickDrawView: View {
     }
 }
 
-/// One phone for all: everyone's buzzer on screen. Online: just yours.
+/// One phone for all, flat on the table: everyone's buzzer along its edges. Online: just yours.
 struct QuickDrawTable: View {
     let game: QuickDrawModel
     let close: () -> Void
@@ -246,8 +273,18 @@ struct QuickDrawTable: View {
         if case .revealed = state.phase { state.card?.year } else { nil }
     }
 
+    /// The buzzers have the edges to themselves; the scores are on them.
+    private var showsBar: Bool {
+        game.me != nil || state.phase != .playing
+    }
+
     private func isMine(_ player: Int) -> Bool {
         game.me == nil || game.me == player
+    }
+
+    /// The first half of the players sits across the table.
+    private func sitsAcross(_ player: Int) -> Bool {
+        game.me == nil && player < state.players.count / 2
     }
 
     var body: some View {
@@ -257,21 +294,18 @@ struct QuickDrawTable: View {
                 content(geometry.size)
                     .frame(width: geometry.size.width, height: geometry.size.height)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
+            .padding(.horizontal, showsBar ? 24 : 8)
+            .padding(.vertical, 8)
             .transition(.blurReplace)
             .id(state.phase)
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: state.phase)
         .safeAreaInset(edge: .top) {
-            PlayerBar(chips: state.players.indices.map { index in
-                .init(id: index, name: state.players[index].name + (game.me == index ? " (You)" : ""),
-                      detail: Text("\(state.players[index].points)"), isActive: activePlayer == index)
-            }, close: close)
-        }
-        .overlay(alignment: .bottom) {
-            if let wild = state.wild, state.phase == .playing {
-                WildTrackBadge(wild: wild, quickDraw: true).padding(.bottom, 12)
+            if showsBar {
+                PlayerBar(chips: state.players.indices.map { index in
+                    .init(id: index, name: game.me == index ? String(localized: "\(state.players[index].name) (You)") : state.players[index].name,
+                          detail: Text("\(state.players[index].points)"), isActive: activePlayer == index)
+                }, close: close)
             }
         }
         .overlay {
@@ -285,7 +319,7 @@ struct QuickDrawTable: View {
         }
         .environment(\.albumOrder, state.albumOrder)
         .sensoryFeedback(.impact(weight: .heavy), trigger: state.phase)
-        .partyTable(music: game.music) { game.send(.next) }
+        .partyTable(music: game.music) { game.send(.skip(round: state.round)) }
         .onDisappear(perform: game.stop)
     }
 
@@ -302,22 +336,18 @@ struct QuickDrawTable: View {
         let unit = min(size.height, size.width * 0.7)
         switch state.phase {
         case .ready:
-            VStack(spacing: 20) {
-                Text("Quick Draw").font(.system(size: 52, weight: .black, design: .rounded))
-                Text("Buzz early for more points. First to \(QuickDrawState.winningScore) wins.").font(.title3).foregroundStyle(.secondary)
-                if game.isHost {
-                    TableButton("Start", systemImage: "bolt.fill", tint: .orange) { game.send(.next) }
-                } else {
-                    ProgressView("Waiting for the host…")
-                }
-            }
+            ready(unit: unit)
         case .playing:
-            playing(unit: unit)
+            playing(size, unit: unit)
         case let .buzzed(player):
-            VStack(spacing: 16) {
-                Label("\(state.players[player].name) buzzed!", systemImage: "bolt.fill")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.orange)
+            VStack(spacing: unit * 0.05) {
+                HStack(spacing: 16) {
+                    PlayerAvatar(name: state.players[player].name, size: unit * 0.2)
+                    Text("\(state.players[player].name) buzzed!")
+                        .font(.system(size: unit * 0.12, weight: .black, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                }
                 if isMine(player) {
                     SongChoices(options: state.options, answer: state.card) { track in
                         game.send(.answer(player: player, track: track?.id ?? -1))
@@ -327,6 +357,7 @@ struct QuickDrawTable: View {
                 }
             }
             .frame(maxHeight: .infinity)
+            .rotationEffect(.degrees(sitsAcross(player) ? 180 : 0))
         case let .blind(player):
             if isMine(player) {
                 GapPicker(timeline: state.players[player].timeline, cardWidth: unit * 0.3,
@@ -339,70 +370,228 @@ struct QuickDrawTable: View {
             }
         case let .revealed(winner, points, blindCorrect):
             if let card = state.card {
-                HStack(spacing: 32) {
-                    FlipCard(track: card, width: unit * 0.6)
-                    VStack(alignment: .leading, spacing: 12) {
-                        if let winner {
-                            Label("\(state.players[winner].name) +\(points)", systemImage: "bolt.fill").foregroundStyle(.orange)
-                        } else if blindCorrect == true {
-                            Label("Placed right: +1", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                        } else {
-                            Label("Nobody scores", systemImage: "xmark.circle.fill").foregroundStyle(.red)
-                        }
+                HStack(spacing: unit * 0.12) {
+                    FlipCard(track: card, width: unit * 0.72)
+                    VStack(alignment: .leading, spacing: unit * 0.06) {
+                        result(winner: winner, points: points, blindCorrect: blindCorrect, unit: unit)
                         if state.winner != nil {
-                            TableButton("Finish", systemImage: "trophy.fill") { withAnimation { showingWinner = true } }
+                            TableButton("Finish", systemImage: "trophy.fill", tint: .yellow) { withAnimation { showingWinner = true } }
                         } else if game.isHost {
                             TableButton("Next Song", systemImage: "forward.fill") { game.send(.next) }
                         }
                     }
-                    .font(.largeTitle.bold())
-                    .frame(maxWidth: 460, alignment: .leading)
+                    .frame(maxWidth: unit * 1.1, alignment: .leading)
                 }
             }
         }
     }
 
-    private func playing(unit: CGFloat) -> some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 24) {
-                MysteryCard(width: unit * 0.38, isPlaying: game.music.isPlaying, track: state.card)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Snippet \(state.stage + 1) of 4 · \(Int(state.snippet)) s").font(.title2.bold())
-                    Text("Worth \(QuickDrawState.points(stage: state.stage) * (state.wild == .doubleStars ? 2 : 1)) points")
-                        .font(.title3)
-                        .foregroundStyle(.orange)
-                    HStack(spacing: 6) {
-                        ForEach(0 ..< 4, id: \.self) { stage in
-                            Capsule()
-                                .fill(stage <= state.stage ? Color.orange : .white.opacity(0.2))
-                                .frame(width: 44, height: 8)
-                        }
-                    }
+    private func ready(unit: CGFloat) -> some View {
+        HStack(spacing: unit * 0.1) {
+            ModeArt(mode: .party(.quickDraw), size: unit * 0.75)
+            VStack(alignment: .leading, spacing: unit * 0.05) {
+                Text("Quick Draw")
+                    .font(.system(size: unit * 0.17, weight: .black, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                if game.me == nil {
+                    Text("Lay the phone flat in the middle. Everyone gets a buzzer on their side.")
+                }
+                Text("Buzz early for more points. First to \(QuickDrawState.winningScore) wins.")
+                    .foregroundStyle(.secondary)
+                if game.isHost {
+                    TableButton("Start", systemImage: "bolt.fill", tint: .orange) { game.send(.next) }
+                } else {
+                    ProgressView("Waiting for the host…")
                 }
             }
-            .frame(maxHeight: .infinity)
-            let buzzers = state.players.indices.filter(isMine)
-            HStack(spacing: 12) {
-                ForEach(buzzers, id: \.self) { index in
-                    let locked = state.lockedOut.contains(index)
-                    Button { game.send(.buzz(player: index)) } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: locked ? "lock.fill" : "bolt.fill").font(.title2)
-                            Text(game.me == nil ? state.players[index].name : String(localized: "BUZZ"))
-                                .font(.title3.bold())
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                        }
-                        .foregroundStyle(locked ? .white.opacity(0.4) : .black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: buzzers.count == 1 ? unit * 0.35 : unit * 0.22)
-                        .background(locked ? AnyShapeStyle(.white.opacity(0.1)) : AnyShapeStyle(Color.orange.gradient),
-                                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(locked)
-                }
+            .font(.headline)
+            .frame(maxWidth: unit * 1.2, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private func result(winner: Int?, points: Int, blindCorrect: Bool?, unit: CGFloat) -> some View {
+        let big = Font.system(size: unit * 0.2, weight: .black, design: .rounded)
+        if let winner {
+            HStack(spacing: 14) {
+                PlayerAvatar(name: state.players[winner].name, size: unit * 0.2)
+                Text(state.players[winner].name).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
+            }
+            Label("+\(points)", systemImage: "bolt.fill").font(big).foregroundStyle(.orange)
+        } else if blindCorrect == true {
+            Text("Placed right").font(.largeTitle.bold())
+            Text("+\(points)").font(big).foregroundStyle(.green)
+        } else {
+            Label("Nobody scores", systemImage: "xmark.circle.fill").font(.largeTitle.bold()).foregroundStyle(.red)
+        }
+    }
+
+    // MARK: - Playing
+
+    @ViewBuilder
+    private func playing(_ size: CGSize, unit: CGFloat) -> some View {
+        if let me = game.me {
+            VStack(spacing: 12) {
+                middle(height: size.height * 0.36)
+                buzzer(me)
+            }
+        } else {
+            VStack(spacing: 10) {
+                row(state.players.indices.filter(sitsAcross))
+                middle(height: size.height * 0.28)
+                row(state.players.indices.filter { !sitsAcross($0) })
             }
         }
+    }
+
+    private func row(_ players: [Int]) -> some View {
+        HStack(spacing: 10) {
+            ForEach(players, id: \.self) { player in
+                buzzer(player).rotationEffect(.degrees(sitsAcross(player) ? 180 : 0))
+            }
+        }
+    }
+
+    private func buzzer(_ player: Int) -> some View {
+        Buzzer(name: game.me == nil ? state.players[player].name : String(localized: "BUZZ"),
+               points: state.players[player].points, isLocked: state.lockedOut.contains(player)) {
+            game.send(.buzz(player: player))
+        }
+    }
+
+    private func middle(height: CGFloat) -> some View {
+        HStack(spacing: 20) {
+            if game.me == nil {
+                RoundButton(systemImage: "xmark", label: "Leave game", action: close)
+            }
+            MysteryCard(width: height * 0.85, isPlaying: game.music.isPlaying, track: state.card)
+            MeltingPoints(points: QuickDrawState.points(stage: state.stage) * (state.wild == .doubleStars ? 2 : 1),
+                          level: pointsLeft, size: height)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Snippet \(state.stage + 1) of 4 · \(Int(state.snippet)) s").font(.headline.monospacedDigit())
+                HStack(spacing: 5) {
+                    ForEach(0 ..< 4, id: \.self) { stage in
+                        Capsule()
+                            .fill(stage <= state.stage ? Color.orange : .white.opacity(0.2))
+                            .frame(maxWidth: 44)
+                            .frame(height: 8)
+                    }
+                }
+                .accessibilityHidden(true)
+                if let wild = state.wild {
+                    Label(wild.title, systemImage: wild.systemImage).font(.subheadline.bold()).foregroundStyle(wild.tint)
+                    Text(wild.quickDrawDetail).font(.caption).lineLimit(2)
+                }
+            }
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: 260, alignment: .leading)
+        }
+        .frame(height: height)
+    }
+
+    /// 1 at the start of the song, down a quarter with every snippet, evenly while it plays.
+    private var pointsLeft: Double {
+        let played = game.music.phase == .listening
+            ? (game.music.elapsed - state.snippetStart) / (state.snippet - state.snippetStart) : 0
+        return 1 - (Double(state.stage) + min(max(played, 0), 1)) / 4
+    }
+}
+
+/// A big dome that fires when the finger lands, not when it lifts. Several can be held at once;
+/// the first to reach the model wins.
+private struct Buzzer: View {
+    let name: String
+    let points: Int
+    let isLocked: Bool
+    let press: () -> Void
+    @GestureState private var isPressed = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        VStack(spacing: 2) {
+            HStack(spacing: 8) {
+                Image(systemName: isLocked ? "lock.fill" : "bolt.fill")
+                Text(name).lineLimit(1).minimumScaleFactor(0.4)
+            }
+            .font(.system(.title, design: .rounded, weight: .black))
+            Text(isLocked ? "Out for this song" : "\(points) points")
+                .font(.subheadline.bold())
+                .opacity(0.75)
+        }
+        .foregroundStyle(isLocked ? Color.white.opacity(0.5) : .black)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(isLocked ? AnyShapeStyle(.white.opacity(0.08)) : AnyShapeStyle(Color.orange.gradient), in: shape)
+        .offset(y: isPressed || isLocked ? 0 : -8)
+        // The rim the dome is pressed into.
+        .background(isLocked ? Color.clear : Color(hex: 0x9A3412), in: shape)
+        .padding(.top, 8)
+        .contentShape(shape)
+        .animation(.snappy(duration: 0.12), value: isPressed)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .updating($isPressed) { _, pressed, _ in pressed = true }
+                .onChanged { if $0.translation == .zero { press() } },
+            isEnabled: !isLocked
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { if !isLocked { press() } }
+    }
+}
+
+/// What a right answer is worth right now, melting out of its glass while the song plays.
+private struct MeltingPoints: View {
+    let points: Int
+    let level: Double
+    let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Circle().fill(.white.opacity(0.1))
+            TimelineView(.animation(paused: reduceMotion)) { context in
+                Melt(level: level, phase: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) * .pi)
+                    .fill(Color.orange.gradient)
+            }
+            .animation(.linear(duration: 0.2), value: level)
+            .clipShape(Circle())
+            VStack(spacing: -2) {
+                Text("\(points)")
+                    .font(.system(size: size * 0.5, weight: .black, design: .rounded))
+                    .contentTransition(.numericText(countsDown: true))
+                Text("points").font(.system(size: size * 0.13, weight: .bold))
+            }
+            .shadow(color: .black.opacity(0.5), radius: 3, y: 1)
+        }
+        .frame(width: size, height: size)
+        .animation(.snappy, value: points)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Worth \(points) points")
+    }
+}
+
+/// Liquid up to `level` with a wave on top.
+private struct Melt: Shape {
+    var level: Double
+    let phase: Double
+
+    var animatableData: Double {
+        get { level }
+        set { level = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let top = rect.maxY - rect.height * level
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        for step in 0 ... 24 {
+            let x = Double(step) / 24
+            path.addLine(to: CGPoint(x: rect.minX + rect.width * x, y: top + sin(x * 3 * .pi + phase) * rect.height * 0.03))
+        }
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }
