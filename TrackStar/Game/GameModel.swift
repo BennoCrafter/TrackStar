@@ -24,7 +24,7 @@ final class GameModel {
     enum Problem: Identifiable {
         case unknownCode
         case missingDataset(String)
-        case missingCard(Int)
+        case missingCard(Int, pack: String)
         case notFound(Track)
         /// No Apple Music access, or no Spotify account connected.
         case notAuthorized(MusicService)
@@ -63,6 +63,8 @@ final class GameModel {
     /// The card that couldn't play for lack of access; `retry` plays it once connected.
     @ObservationIgnored private var retryTrack: Track?
     @ObservationIgnored private var ticker: Task<Void, Never>?
+    /// Counts cards; a song still loading when its card is gone must not start playing.
+    @ObservationIgnored private var round = 0
     /// Replaced on the next card when the service changes in Settings.
     @ObservationIgnored private var player: any MusicPlayer = MusicService.current.makePlayer()
 
@@ -102,7 +104,7 @@ final class GameModel {
             showSwitched(to: dataset.displayName)
         }
         guard let track = try? Library.track(dataset: dataset.id, number: code.number) else {
-            problem = .missingCard(code.number)
+            problem = .missingCard(code.number, pack: dataset.displayName)
             return
         }
         await start(track)
@@ -114,6 +116,8 @@ final class GameModel {
     }
 
     private func start(_ track: Track) async {
+        round += 1
+        let round = round
         phase = .loading
         self.track = track
         if UserDefaults.standard.bool(forKey: SettingsKey.devMode) {
@@ -129,11 +133,13 @@ final class GameModel {
             try await player.authorize()
             song = try await player.find(track)
         } catch {
+            guard round == self.round else { return }
             reset()
             retryTrack = track
             show(error)
             return
         }
+        guard round == self.round else { return }
         guard let song else {
             phase = .revealed // nothing to play, but the card can still be shown
             problem = .notFound(track)
@@ -179,7 +185,9 @@ final class GameModel {
     // MARK: - Playback
 
     func togglePlayback() {
-        if isPlaying {
+        if song == nil {
+            retry()
+        } else if isPlaying {
             pause()
         } else {
             // Past the snippet: play it again instead of continuing.
@@ -204,6 +212,7 @@ final class GameModel {
     }
 
     private func reset() {
+        round += 1
         ticker?.cancel()
         isPlaying = false
         elapsed = 0
@@ -214,10 +223,20 @@ final class GameModel {
 
     private func play(from offset: TimeInterval) async {
         guard let song else { return }
+        let round = round
         do {
             try await player.play(song, from: offset)
         } catch {
-            show(error)
+            if round == self.round {
+                show(error)
+            }
+            return
+        }
+        guard round == self.round else {
+            // Left while it was starting. A next song has taken over the player already.
+            if phase == .scanning {
+                player.stop()
+            }
             return
         }
         isPlaying = true

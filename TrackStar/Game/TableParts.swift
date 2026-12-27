@@ -27,15 +27,15 @@ struct TimelineRow: View {
                         .strokeBorder(style: StrokeStyle(lineWidth: 3, dash: [8]))
                         .foregroundStyle(.white.opacity(0.8))
                         .frame(width: cardWidth, height: cardWidth)
-                        .position(x: hole, y: fanY(hole, width: width))
+                        .position(x: hole, y: Self.fanY(hole, width: width, cardWidth: cardWidth))
                         .transition(.opacity)
                 }
                 ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
                     let x = layout.cards[index]
                     cardView(card)
                         .shadow(color: .black.opacity(0.4), radius: 8, x: -3, y: 2)
-                        .rotationEffect(.degrees((x - width / 2) / width * 10))
-                        .position(x: x, y: fanY(x, width: width))
+                        .rotationEffect(Self.tilt(x, width: width))
+                        .position(x: x, y: Self.fanY(x, width: width, cardWidth: cardWidth))
                         .zIndex(placed?.id == card.id ? 1 : 0)
                 }
             }
@@ -68,9 +68,13 @@ struct TimelineRow: View {
     }
 
     /// The outer cards sit a little lower, like a fanned hand.
-    private func fanY(_ x: CGFloat, width: CGFloat) -> CGFloat {
+    static func fanY(_ x: CGFloat, width: CGFloat, cardWidth: CGFloat) -> CGFloat {
         let fromCenter = (x - width / 2) / (width / 2)
         return cardWidth / 2 + fromCenter * fromCenter * cardWidth * 0.08
+    }
+
+    static func tilt(_ x: CGFloat, width: CGFloat) -> Angle {
+        .degrees(width > 0 ? (x - width / 2) / width * 10 : 0)
     }
 
     /// Card centers and the center of the opened gap. `open`: the gap the dragged card is over.
@@ -328,8 +332,8 @@ private struct SpinningCard: View, Animatable {
     }
 }
 
-/// Picks a gap in a timeline, reliably: drag the card there, or tap the row, then nudge with
-/// the arrows and lock it in. Nothing is placed until "Lock In".
+/// Picks a gap in a timeline: drag the card there, tap the row, or use the arrows. The card stays in
+/// its gap and can be picked up again; nothing is placed until "Lock In".
 struct GapPicker: View {
     let timeline: [Track]
     let cardWidth: CGFloat
@@ -342,22 +346,30 @@ struct GapPicker: View {
     let lockIn: (Int) -> Void
 
     @State private var selection: Int?
+    /// Where the card was picked up, and how far it's been dragged since.
+    @State private var dragStart: CGPoint?
     @State private var dragOffset: CGSize = .zero
     @State private var timelineFrame: CGRect = .zero
+    /// The card's spot before it's in a gap.
+    @State private var home: CGPoint = .zero
     @Environment(\.hidesYears) private var hidesYears
     @Environment(\.albumOrder) private var albumOrder
 
     private static let space = "gapPicker"
+    private static let homeScale: CGFloat = 1.25
 
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 24) {
-                MysteryCard(width: cardWidth * 1.25, isPlaying: isPlaying, track: card, eraHint: eraHint)
-                    .scaleEffect(dragOffset == .zero ? 1 : 0.8)
-                    .offset(dragOffset)
-                    .gesture(drag)
-                    .accessibilityHint("Drag into a gap in the timeline.")
-                VStack(alignment: .leading, spacing: 10) {
+                if selection == nil {
+                    Color.clear
+                        .frame(width: cardWidth * Self.homeScale, height: cardWidth * Self.homeScale)
+                        .onGeometryChange(for: CGPoint.self) {
+                            let frame = $0.frame(in: .named(Self.space))
+                            return CGPoint(x: frame.midX, y: frame.midY)
+                        } action: { home = $0 }
+                }
+                VStack(alignment: selection == nil ? .leading : .center, spacing: 10) {
                     Text(title).font(.title2.bold()).lineLimit(2).minimumScaleFactor(0.6)
                     Text(gapLabel)
                         .font(.headline)
@@ -365,33 +377,55 @@ struct GapPicker: View {
                         .contentTransition(.numericText())
                     HStack(spacing: 12) {
                         nudge("chevron.left", label: "Earlier", by: -1)
-                        Button { selection.map(lockIn) } label: {
-                            Label("Lock In", systemImage: "lock.fill")
-                                .font(.title3.bold())
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 8)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
-                        .tint(.white)
-                        .foregroundStyle(.black)
-                        .disabled(selection == nil || selection == taken)
+                        Button("Lock In", systemImage: "lock.fill") { selection.map(lockIn) }
+                            .buttonStyle(StageButtonStyle())
+                            .disabled(selection == nil || selection == taken || dragStart != nil)
                         nudge("chevron.right", label: "Later", by: 1)
                     }
                 }
-                .frame(maxWidth: 460, alignment: .leading)
+                .frame(maxWidth: 460, alignment: selection == nil ? .leading : .center)
             }
             .frame(maxHeight: .infinity)
-            .zIndex(1) // the dragged card above the timeline
-            TimelineRow(cards: timeline, cardWidth: cardWidth, target: selection, onPlace: { selection = $0 })
+            TimelineRow(cards: timeline, cardWidth: cardWidth, target: selection, onPlace: { pick($0) })
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { timelineFrame = $0 }
                 .contentShape(Rectangle())
                 .onTapGesture(coordinateSpace: .named(Self.space)) { point in
-                    selection = slot(at: point, open: selection, loose: true) ?? selection
+                    if let slot = slot(at: point, open: selection, loose: true) {
+                        pick(slot)
+                    }
                 }
         }
+        .frame(maxWidth: .infinity)
+        .overlay { floatingCard }
         .coordinateSpace(.named(Self.space))
         .sensoryFeedback(.selection, trigger: selection)
+        .sensoryFeedback(.impact(weight: .medium), trigger: dragStart == nil)
+    }
+
+    /// One card for all of it: at its spot, under the finger, or in the gap.
+    private var floatingCard: some View {
+        let isLarge = selection == nil && dragStart == nil
+        let rest = restingPoint
+        return MysteryCard(width: cardWidth, isPlaying: isPlaying, track: card, eraHint: eraHint)
+            .scaleEffect(isLarge ? Self.homeScale : dragStart == nil ? 1 : 1.08)
+            .rotationEffect(selection == nil || dragStart != nil ? .zero : TimelineRow.tilt(rest.x - timelineFrame.minX, width: timelineFrame.width))
+            .gesture(drag)
+            .accessibilityHint("Drag into a gap in the timeline.")
+            .position(dragStart.map { CGPoint(x: $0.x + dragOffset.width, y: $0.y + dragOffset.height) } ?? rest)
+            .opacity(home == .zero ? 0 : 1)
+            .animation(dragStart == nil ? .spring(response: 0.35, dampingFraction: 0.8) : nil, value: rest)
+    }
+
+    private var restingPoint: CGPoint {
+        guard let selection else { return home }
+        let hole = TimelineRow.layout(count: timeline.count, width: timelineFrame.width, cardWidth: cardWidth,
+                                      open: selection, reservesRoom: true).hole ?? timelineFrame.width / 2
+        return CGPoint(x: timelineFrame.minX + hole,
+                       y: timelineFrame.minY + TimelineRow.fanY(hole, width: timelineFrame.width, cardWidth: cardWidth))
+    }
+
+    private func pick(_ slot: Int) {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selection = slot }
     }
 
     private var gapLabel: String {
@@ -418,9 +452,7 @@ struct GapPicker: View {
 
     private func nudge(_ systemImage: String, label: LocalizedStringKey, by step: Int) -> some View {
         Button {
-            withAnimation(.snappy) {
-                selection = min(max((selection ?? (step > 0 ? -1 : timeline.count + 1)) + step, 0), timeline.count)
-            }
+            pick(min(max((selection ?? (step > 0 ? -1 : timeline.count + 1)) + step, 0), timeline.count))
         } label: {
             Image(systemName: systemImage)
                 .font(.title3.weight(.bold))
@@ -431,17 +463,23 @@ struct GapPicker: View {
         .accessibilityLabel(label)
     }
 
-    /// No long press: the card moves with the finger at once and opens the gap below it.
+    /// The gap below the card opens while it moves; letting go leaves it in the last gap it was over.
     private var drag: some Gesture {
-        DragGesture(coordinateSpace: .named(Self.space))
+        DragGesture(minimumDistance: 4, coordinateSpace: .named(Self.space))
             .onChanged { value in
+                let start = dragStart ?? restingPoint
+                dragStart = start
                 dragOffset = value.translation
-                if let slot = slot(at: value.location, open: nil, loose: false) {
-                    selection = slot
+                let center = CGPoint(x: start.x + value.translation.width, y: start.y + value.translation.height)
+                if let slot = slot(at: center, open: nil, loose: false), slot != selection {
+                    pick(slot)
                 }
             }
             .onEnded { _ in
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { dragOffset = .zero }
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                    dragStart = nil
+                    dragOffset = .zero
+                }
             }
     }
 
@@ -584,9 +622,7 @@ struct PlayerBar: View {
                     HStack(spacing: 8) {
                         ForEach(chips) { chip in
                             HStack(spacing: 6) {
-                                if chip.isActive {
-                                    Image(systemName: "arrowtriangle.right.fill").font(.caption2)
-                                }
+                                PlayerAvatar(name: chip.name, size: 28)
                                 Text(chip.name).lineLimit(1)
                                 chip.detail
                                     .monospacedDigit()
@@ -594,9 +630,13 @@ struct PlayerBar: View {
                                     .fontWeight(.black)
                             }
                             .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(.white.opacity(chip.isActive ? 0.35 : 0.12), in: Capsule())
+                            .padding(.leading, 4)
+                            .padding(.trailing, 14)
+                            .padding(.vertical, 4)
+                            .foregroundStyle(chip.isActive ? .black : .white)
+                            .background(chip.isActive ? .white : .white.opacity(0.12), in: Capsule())
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(chip.isActive ? .isSelected : [])
                             .id(chip.id)
                         }
                     }
@@ -623,8 +663,6 @@ private struct PartyTable: ViewModifier {
     let music: GameModel
     let landscape: Bool
     let onNotFound: () -> Void
-    @Environment(\.openURL) private var openURL
-    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     func body(content: Content) -> some View {
         content
@@ -640,44 +678,7 @@ private struct PartyTable: ViewModifier {
                 }
                 music.next()
             }
-            .alert("Can't Play This Song", isPresented: problemBinding, presenting: music.problem) { problem in
-                switch problem {
-                case .notAuthorized(.spotify):
-                    Button("Connect Spotify") {
-                        Task {
-                            try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
-                            music.retry()
-                        }
-                    }
-                    Button("Cancel", role: .cancel) {}
-                case .noDevice:
-                    Button("Open Spotify") { openURL(SpotifyAccount.appURL) }
-                    Button("Cancel", role: .cancel) {}
-                default:
-                    Button("OK", role: .cancel) {
-                        if case .notFound = problem {
-                            onNotFound()
-                        }
-                    }
-                }
-            } message: { problem in
-                switch problem {
-                case let .notFound(track): Text("“\(track.title)” by \(track.artist) isn't on \(MusicService.current.name). Here comes another song.")
-                case .notAuthorized(.appleMusic): Text("TrackStar needs access to Apple Music to play songs. Allow it in the Settings app.")
-                case .notAuthorized(.spotify): Text("Connect your Spotify account to play songs.")
-                case .noDevice: Text("Spotify plays the songs in its app. Open Spotify, come back and tap play.")
-                case let .message(text): Text(text)
-                default: Text("Something went wrong.")
-                }
-            }
-    }
-
-    private var problemBinding: Binding<Bool> {
-        Binding(get: { music.problem != nil }, set: {
-            if !$0 {
-                music.problem = nil
-            }
-        })
+            .musicProblems(music, onNotFound: onNotFound)
     }
 }
 
