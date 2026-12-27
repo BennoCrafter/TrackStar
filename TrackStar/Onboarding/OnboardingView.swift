@@ -8,27 +8,29 @@ struct OnboardingView: View {
 
     @State private var step: Step = .welcome
     @State private var isMovingForward = true
+    /// While the music service asks for access; a second tap would skip a page.
+    @State private var isConnecting = false
+    @State private var confetti = 0
     @AppStorage(SettingsKey.musicService) private var musicService = MusicService.appleMusic
+    @FetchAll private var installed: [Dataset]
 
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    /// Welcome → how to play → pick and allow a music service → pick a dataset → done.
+    /// Welcome → play a round → the games → pick and allow a music service → get a song pack → done.
     private enum Step: Int, CaseIterable {
-        case welcome, howToPlay, music, datasets, done
+        case welcome, tryIt, games, music, packs, done
+    }
 
-        var title: LocalizedStringKey {
-            self == .datasets ? "Get a Song Pack" : ""
-        }
-
-        func continueTitle(for service: MusicService) -> LocalizedStringKey {
-            switch self {
-            case .music: service == .spotify ? "Connect Spotify" : "Allow Apple Music"
-            case .done: "Start Playing"
-            default: "Continue"
-            }
+    private var continueTitle: LocalizedStringKey {
+        switch step {
+        case .welcome: "Let's Go"
+        case .music: musicService == .spotify ? "Connect Spotify" : "Allow Apple Music"
+        case .packs where installed.isEmpty: "Maybe Later"
+        case .done: "Start Playing"
+        default: "Continue"
         }
     }
 
@@ -40,195 +42,162 @@ struct OnboardingView: View {
     // MARK: - Body
 
     var body: some View {
-        if usesCardLayout {
-            ZStack {
-                ZStack {
-                    Color(.systemGroupedBackground)
-                    RadialGradient(
-                        colors: [Color.accentColor.opacity(0.3), .clear],
-                        center: .top,
-                        startRadius: 0,
-                        endRadius: 700
-                    )
-                }
-                .ignoresSafeArea()
-
+        ZStack {
+            TintedBackground()
+            if usesCardLayout {
+                let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
                 flow
-                    .frame(maxWidth: 600, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 32, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
-                    }
-                    .shadow(color: .black.opacity(0.15), radius: 30, y: 12)
+                    .frame(maxWidth: 600, maxHeight: 860)
+                    .background(.black.opacity(0.45), in: shape)
+                    .clipShape(shape)
+                    .overlay { shape.strokeBorder(.white.opacity(0.15)) }
                     .padding(40)
+            } else {
+                flow
             }
-        } else {
-            flow
         }
+        .foregroundStyle(.white)
+        .preferredColorScheme(.dark)
     }
 
-    /// One navigation stack for the whole flow, so the bottom bar stays put while pages slide.
+    /// The bars stay put while the pages slide between them.
     private var flow: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            topBar
             currentPage
-                .background(Color(.systemGroupedBackground))
                 .id(step)
                 .transition(pageTransition)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 40).onEnded { value in
-                        // The dataset list scrolls and swipes its rows itself.
-                        guard step != .datasets else { return }
-                        handleSwipe(value)
-                    }
-                )
-                .navigationTitle(step.title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    if step != .done {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button("Skip", action: finish)
-                        }
+                // The round's card is dragged around, which isn't a page swipe.
+                .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded(handleSwipe), isEnabled: step != .tryIt)
+            Button(action: handleContinueTap) {
+                ZStack {
+                    Text(continueTitle).opacity(isConnecting ? 0 : 1)
+                    if isConnecting {
+                        ProgressView().tint(.black)
                     }
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    bottomBar
-                        .padding(.bottom, 8)
-                }
+            }
+            .buttonStyle(StageButtonStyle(fillsWidth: true))
+            .disabled(isConnecting)
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
         }
         .sensoryFeedback(.selection, trigger: step)
     }
 
+    private var topBar: some View {
+        ZStack {
+            HStack(spacing: 6) {
+                ForEach(Step.allCases, id: \.self) { page in
+                    Capsule()
+                        .fill(page == step ? Color.accentColor : .white.opacity(0.25))
+                        .frame(width: page == step ? 22 : 7, height: 7)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Step \(step.rawValue + 1) of \(Step.allCases.count)")
+
+            HStack {
+                if step != .welcome {
+                    Button { move(by: -1) } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.headline)
+                            .frame(width: 44, height: 44)
+                            .background(.white.opacity(0.12), in: Circle())
+                    }
+                    .accessibilityLabel("Back")
+                }
+                Spacer()
+                if step != .done {
+                    Button("Skip", action: finish)
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(isConnecting)
+        }
+        .frame(height: 44)
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+    }
+
     // MARK: - Pages
 
-    @ViewBuilder
     private var currentPage: some View {
-        switch step {
-        case .welcome:
-            OnboardingPageView(
-                page: OnboardingPage(
-                    imageName: "music.quarternote.3",
-                    title: "Welcome to TrackStar!",
-                    description: "The music game where you guess when a song came out."
-                )
-            )
+        OnboardingPageView {
+            switch step {
+            case .welcome:
+                OrbitingCards(size: 300)
+                    .modifier(StaggeredEntrance(delay: 0))
+                OnboardingText(title: "Welcome to TrackStar!", detail: "The music game where you guess when a song came out.")
 
-        case .howToPlay:
-            OnboardingPageView(
-                page: OnboardingPage(
-                    imageName: "qrcode.viewfinder",
-                    title: "Scan, Listen, Guess",
-                    description: "Scan a card and the song plays. Guess its year, place it on your timeline, then reveal the card to check."
-                )
-            )
+            case .tryIt:
+                OnboardingText(title: "Try a Round", detail: "Say “Like a Prayer” by Madonna is playing. Where does it go in your timeline?")
+                MiniRound()
 
-        case .music:
-            OnboardingPageView(
-                page: OnboardingPage(
-                    imageName: "headphones",
-                    title: "Your Music",
-                    description: "Pick where the songs play. You can change it later in Settings."
-                )
-            ) {
+            case .games:
+                OnboardingText(title: "One Party, Many Games", detail: "Pass one phone around, play solo, or put printed cards on the table.")
+                games
+
+            case .music:
+                OnboardingGuide(title: "Where should the songs play?", detail: "You can change it later in Settings.")
                 MusicServicePicker(selection: $musicService)
-            }
+                    .modifier(StaggeredEntrance(delay: 0.15))
 
-        case .datasets:
-            DatasetLibraryView()
-                .navigationTitle("")
-                .onboardingHint("A song pack is a set of cards. Download one, then print its cards or use the original German Hitster cards.")
+            case .packs:
+                OnboardingGuide(title: "Which songs do you want to start with?", detail: "Tap a song pack to download it. There are more in the store later.")
+                FirstPackPicker()
+                    .modifier(StaggeredEntrance(delay: 0.15))
 
-        case .done:
-            OnboardingPageView(
-                page: OnboardingPage(
-                    imageName: "checkmark.seal",
-                    title: "You're all set!",
-                    description: "Grab your cards and let the music play.",
-                    style: .celebration
-                )
-            )
-        }
-    }
-
-    // MARK: - Bottom bar
-
-    private var bottomBar: some View {
-        VStack(spacing: 14) {
-            OnboardingPageIndicator(count: Step.allCases.count, current: step.rawValue)
-
-            HStack(spacing: 12) {
-                if step != .welcome, step != .done {
-                    backButton
-                        .transition(.scale.combined(with: .opacity))
+            case .done:
+                CardFan(years: [1965, 1985, 2015], width: 150) {
+                    Image(systemName: "star.fill").font(.system(size: 72))
                 }
-                continueButton
+                .padding(.vertical, 40)
+                .modifier(StaggeredEntrance(delay: 0))
+                .overlay { ConfettiBurst(trigger: confetti) }
+                .zIndex(1) // confetti falls in front of the text
+                .sensoryFeedback(.success, trigger: confetti)
+                .task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard !Task.isCancelled, !reduceMotion else { return }
+                    confetti += 1
+                }
+                OnboardingText(title: "You're all set!", detail: "Get everyone together and let the music play.")
             }
         }
-        .padding(.horizontal)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .frame(maxWidth: 480)
+    }
+
+    private var games: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
+            ForEach(PartyMode.allCases) { game(.party($0), title: $0.title, tint: $0.tint) }
+            game(.cardGame, title: "Card Game", tint: .purple)
+        }
+        .modifier(StaggeredEntrance(delay: 0.3))
+    }
+
+    private func game(_ mode: GameMode, title: LocalizedStringKey, tint: Color) -> some View {
+        VStack(spacing: 10) {
+            ModeArt(mode: mode, size: 92)
+            Text(title)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(12)
         .frame(maxWidth: .infinity)
-        .background {
-            if #available(iOS 26.0, *) {
-                // Liquid Glass buttons float over the content; no docked bar behind them.
-                Color.clear
-            } else {
-                Rectangle()
-                    .fill(.bar)
-                    .ignoresSafeArea(edges: .bottom)
-                    .overlay(alignment: .top) { Divider() }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var continueButton: some View {
-        let button = Button(action: handleContinueTap) {
-            Text(step.continueTitle(for: musicService))
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-        }
-        .controlSize(.large)
-
-        if #available(iOS 26.0, *) {
-            button.buttonStyle(.glassProminent)
-        } else {
-            button
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-        }
-    }
-
-    @ViewBuilder
-    private var backButton: some View {
-        let button = Button(action: goBack) {
-            Image(systemName: "chevron.left")
-                .font(.headline)
-                .frame(width: 22, height: 22)
-                .padding(6)
-        }
-        .controlSize(.large)
-        .accessibilityLabel("Back")
-
-        if #available(iOS 26.0, *) {
-            button
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-        } else {
-            button
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
-        }
+        .background(tint.opacity(0.25), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     // MARK: - Navigation
 
     private var pageTransition: AnyTransition {
-        .asymmetric(
+        guard !reduceMotion else { return .opacity }
+        return .asymmetric(
             insertion: .move(edge: isMovingForward ? .trailing : .leading),
             removal: .move(edge: isMovingForward ? .leading : .trailing)
         )
@@ -237,30 +206,18 @@ struct OnboardingView: View {
 
     /// On `.music` the button asks for access first; the answer doesn't block moving on.
     private func handleContinueTap() {
-        if step == .music {
-            Task {
-                switch musicService {
-                case .appleMusic: _ = await MusicAuthorization.request()
-                case .spotify: try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
-                }
-                advance()
+        guard step == .music else {
+            move(by: 1)
+            return
+        }
+        isConnecting = true
+        Task {
+            switch musicService {
+            case .appleMusic: _ = await MusicAuthorization.request()
+            case .spotify: try? await SpotifyAccount.shared.connect(using: webAuthenticationSession)
             }
-        } else {
-            advance()
-        }
-    }
-
-    private func advance() {
-        if step == .done {
-            finish()
-        } else if let next = Step(rawValue: step.rawValue + 1) {
-            move(to: next)
-        }
-    }
-
-    private func goBack() {
-        if let previous = Step(rawValue: step.rawValue - 1) {
-            move(to: previous)
+            isConnecting = false
+            move(by: 1)
         }
     }
 
@@ -268,65 +225,30 @@ struct OnboardingView: View {
     /// the game asks again before the first song.
     private func handleSwipe(_ value: DragGesture.Value) {
         let horizontal = value.translation.width
-        guard abs(horizontal) > abs(value.translation.height) * 1.5 else { return }
-        horizontal < 0 ? advance() : goBack()
+        guard !isConnecting, abs(horizontal) > abs(value.translation.height) * 1.5 else { return }
+        // Only the button leaves the onboarding.
+        guard step != .done || horizontal > 0 else { return }
+        move(by: horizontal < 0 ? 1 : -1)
     }
 
-    private func move(to newStep: Step) {
-        guard newStep != step else { return }
-        // Update the direction first so the outgoing page re-renders with the correct removal
-        // edge, then change the page on the next run-loop tick.
-        isMovingForward = newStep.rawValue > step.rawValue
-        Task {
-            withAnimation(.snappy(duration: 0.35)) {
-                step = newStep
+    private func move(by offset: Int) {
+        guard let next = Step(rawValue: step.rawValue + offset) else {
+            if offset > 0 {
+                finish()
             }
+            return
+        }
+        // The direction first, so the outgoing page leaves by the right edge; then the page on the next tick.
+        isMovingForward = offset > 0
+        Task {
+            withAnimation(.snappy(duration: 0.35)) { step = next }
         }
     }
 
     private func finish() {
-        withAnimation {
-            hasSeenOnboarding = true
-        }
+        withAnimation { hasSeenOnboarding = true }
         // A new user hasn't missed anything, so no "What's New" right after onboarding.
         UserDefaults.standard.set(ReleaseNotes.version, forKey: seenReleaseNotesVersionKey)
-    }
-}
-
-// MARK: - Page indicator
-
-private struct OnboardingPageIndicator: View {
-    let count: Int
-    let current: Int
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0 ..< count, id: \.self) { index in
-                Capsule()
-                    .fill(index == current ? Color.accentColor : Color.secondary.opacity(0.3))
-                    .frame(width: index == current ? 20 : 6, height: 6)
-            }
-        }
-        .animation(.snappy, value: current)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(current + 1) of \(count)")
-    }
-}
-
-// MARK: - Hint banner
-
-private extension View {
-    func onboardingHint(_ text: LocalizedStringKey) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) {
-            Text(text)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .background(.bar)
-        }
     }
 }
 
