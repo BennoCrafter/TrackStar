@@ -125,7 +125,7 @@ struct PartyTableView: View {
         let titleFont: Font = unit > 450 ? .largeTitle.bold() : .title2.bold()
         switch party.phase {
         case .ready:
-            ready(titleFont: titleFont)
+            ready(unit: unit)
         case let .listening(turn):
             VStack(spacing: 16) {
                 Text("\(party.game.players[turn.player].name)'s song").font(titleFont)
@@ -183,16 +183,23 @@ struct PartyTableView: View {
         party.game.players[player].isRookie ? party.card?.year : nil
     }
 
-    private func ready(titleFont: Font) -> some View {
+    private func ready(unit: CGFloat) -> some View {
         let player = party.current
-        return VStack(spacing: 20) {
-            Text("\(player.name)'s turn")
-                .font(.system(size: 56, weight: .black, design: .rounded))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text("Pass the phone. First to \(PartyModel.winningScore) cards wins.")
-                .font(.title3)
-                .foregroundStyle(.secondary)
+        return VStack(spacing: 14) {
+            HStack(spacing: 20) {
+                PlayerAvatar(name: player.name, size: unit * 0.26)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(player.name)'s turn")
+                        .font(.system(size: unit * 0.16, weight: .black, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text("Pass the phone. First to \(PartyModel.winningScore) cards wins.")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxHeight: .infinity)
+            TimelineRow(cards: player.timeline, cardWidth: unit * 0.28)
             HStack(spacing: 16) {
                 TableButton(party.game.played.count > party.game.players.count ? "Next Song" : "Start",
                             systemImage: "play.fill", action: party.draw)
@@ -225,7 +232,8 @@ struct PartyTableView: View {
             HStack(spacing: 12) {
                 ForEach(challengers, id: \.self) { index in
                     Button { party.challenge(by: index) } label: {
-                        VStack(spacing: 2) {
+                        VStack(spacing: 4) {
+                            PlayerAvatar(name: party.game.players[index].name, size: unit * 0.15)
                             Text(party.game.players[index].name).font(.title3.bold()).lineLimit(1)
                             Text(String(repeating: "★", count: party.game.players[index].stars))
                                 .font(.caption)
@@ -234,9 +242,9 @@ struct PartyTableView: View {
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
                         .frame(minWidth: 120)
-                        .background(.orange.opacity(0.35), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableStyle())
                 }
             }
             .frame(maxHeight: .infinity)
