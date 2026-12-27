@@ -11,7 +11,28 @@
         }
       }
     },
+    "–" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        }
+      }
+    },
+    "“%@” by %@ couldn't be found on %@. Here's the card anyway." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ von %2$@ wurde auf %3$@ nicht gefunden. Hier ist trotzdem die Karte."
+          }
+        }
+      }
+    },
     "“%@” by %@ couldn't be found. Here's the card anyway." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21,7 +42,18 @@
         }
       }
     },
+    "“%@” by %@ isn't on %@. Here comes another song." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ von %2$@ ist nicht auf %3$@. Hier kommt ein anderer Song."
+          }
+        }
+      }
+    },
     "“%@” by %@ isn't on Apple Music. Here comes another song." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43,32 +75,72 @@
     },
     "%@ – %@ · %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@ · %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ – %2$@ · %3$@"
           }
-        },
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ – %2$@ · %3$@"
+            "value" : "%1$@ · %2$@"
           }
         }
       }
     },
     "%@ (%@)" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ (%2$@)"
           }
-        },
+        }
+      }
+    },
+    "%@ +%lld" : {
+      "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (%2$@)"
+            "value" : "%@ +%lld"
+          }
+        }
+      }
+    },
+    "%@ bought a card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat eine Karte gekauft"
+          }
+        }
+      }
+    },
+    "%@ buzzed!" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat gebuzzert!"
           }
         }
       }
@@ -103,22 +175,42 @@
         }
       }
     },
+    "%@ is the DJ" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist DJ"
+          }
+        }
+      }
+    },
+    "%@ left the game." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat das Spiel verlassen."
+          }
+        }
+      }
+    },
+    "%@ places it blind…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ platziert blind …"
+          }
+        }
+      }
+    },
     "%@ wins!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ gewinnt!"
-          }
-        }
-      }
-    },
-    "%@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@"
           }
         }
       }
@@ -133,7 +225,18 @@
         }
       }
     },
+    "%@, name it for a star" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, nenn ihn für einen Stern"
+          }
+        }
+      }
+    },
     "%@, what did you guess?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -153,12 +256,83 @@
         }
       }
     },
+    "%@, where does it really go?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wo gehört er wirklich hin?"
+          }
+        }
+      }
+    },
+    "%@, your bet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, dein Tipp"
+          }
+        }
+      }
+    },
+    "%@: ?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ?"
+          }
+        }
+      }
+    },
     "%@. −1 for %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@. −1 für %2$@"
+          }
+        }
+      }
+    },
+    "%@. Players are remembered for the next game. Swipe left to forget one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Spieler werden fürs nächste Spiel gespeichert. Zum Entfernen nach links wischen."
+          }
+        }
+      }
+    },
+    "%@'s song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song von %@"
+          }
+        }
+      }
+    },
+    "%@'s turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist dran"
+          }
+        }
+      }
+    },
+    "%@s" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@er"
           }
         }
       }
@@ -173,6 +347,36 @@
         }
       }
     },
+    "%lld · %lld%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld · %2$lld%3$@"
+          }
+        }
+      }
+    },
+    "%lld cards won" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Karten gewonnen"
+          }
+        }
+      }
+    },
+    "%lld lives" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Leben"
+          }
+        }
+      }
+    },
     "%lld New Song Packs" : {
       "localizations" : {
         "de" : {
@@ -183,7 +387,18 @@
         }
       }
     },
+    "%lld points" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Punkte"
+          }
+        }
+      }
+    },
     "%lld points · %lld cards in the timeline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -223,12 +438,62 @@
         }
       }
     },
+    "%lld–%lld players" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld Spieler"
+          }
+        }
+      }
+    },
     "%lld." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld."
+          }
+        }
+      }
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "≈ 20 min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 20 Min."
+          }
+        }
+      }
+    },
+    "≈ 30 min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 30 Min."
           }
         }
       }
@@ -263,6 +528,86 @@
         }
       }
     },
+    "1 player" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Spieler"
+          }
+        }
+      }
+    },
+    "1 player · Daily Mix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Spieler · Daily Mix"
+          }
+        }
+      }
+    },
+    "3 lives" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Leben"
+          }
+        }
+      }
+    },
+    "3 lives, 10-second intros, no replays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Leben, 10-Sekunden-Intros, keine Wiederholung"
+          }
+        }
+      }
+    },
+    "3–10 min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–10 Min."
+          }
+        }
+      }
+    },
+    "5 lives, the era's color as a hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Leben, die Farbe der Ära als Tipp"
+          }
+        }
+      }
+    },
+    "15–25 min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15–25 Min."
+          }
+        }
+      }
+    },
+    "A buzzer race, one snippet at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Buzzer-Rennen, Ausschnitt für Ausschnitt."
+          }
+        }
+      }
+    },
     "A song pack is a set of cards. Download one, then print its cards or use the original German Hitster cards." : {
       "localizations" : {
         "de" : {
@@ -289,6 +634,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spieler hinzufügen"
+          }
+        }
+      }
+    },
+    "After %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %@"
+          }
+        }
+      }
+    },
+    "Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nochmal"
           }
         }
       }
@@ -323,12 +688,42 @@
         }
       }
     },
+    "Already taken. Pick another gap." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon vergeben. Wähl eine andere Lücke."
+          }
+        }
+      }
+    },
+    "Answering…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwort läuft …"
+          }
+        }
+      }
+    },
     "Apple Music" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Music"
+          }
+        }
+      }
+    },
+    "Artist packs swap years for albums. First to 20 points wins." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Künstler-Paketen zählen Alben statt Jahre. Wer zuerst 20 Punkte hat, gewinnt."
           }
         }
       }
@@ -379,2198 +774,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zurück"
-          }
-        }
-      }
-    },
-    "by %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "von %@"
-          }
-        }
-      }
-    },
-    "Can't Play This Song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song kann nicht abgespielt werden"
-          }
-        }
-      }
-    },
-    "Can't Start" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start nicht möglich"
-          }
-        }
-      }
-    },
-    "Cancel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbrechen"
-          }
-        }
-      }
-    },
-    "Card Game" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kartenspiel"
-          }
-        }
-      }
-    },
-    "Card Not Found" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karte nicht gefunden"
-          }
-        }
-      }
-    },
-    "Choose a song pack first." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle zuerst ein Song-Paket aus."
-          }
-        }
-      }
-    },
-    "Choose Songs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs auswählen"
-          }
-        }
-      }
-    },
-    "Continue" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
-          }
-        }
-      }
-    },
-    "Continue Game" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiel fortsetzen"
-          }
-        }
-      }
-    },
-    "Copy Link" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link kopieren"
-          }
-        }
-      }
-    },
-    "Couldn't download “%@”: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ konnte nicht geladen werden: %2$@"
-          }
-        }
-      }
-    },
-    "Couldn't Download %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ konnte nicht geladen werden"
-          }
-        }
-      }
-    },
-    "Couldn't Load the Cards" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karten konnten nicht geladen werden"
-          }
-        }
-      }
-    },
-    "Couldn't load the song packs. Check your connection and pull to refresh." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Song-Pakete konnten nicht geladen werden. Prüfe deine Verbindung und zieh zum Aktualisieren nach unten."
-          }
-        }
-      }
-    },
-    "Couldn't play the song. Playing needs an Apple Music subscription. (%@)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Song konnte nicht abgespielt werden. Zum Abspielen brauchst du ein Apple-Music-Abo. (%@)"
-          }
-        }
-      }
-    },
-    "Create" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstellen"
-          }
-        }
-      }
-    },
-    "Create from Apple Music Playlist" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Apple-Music-Playlist erstellen"
-          }
-        }
-      }
-    },
-    "Create Your Own Song Pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigenes Song-Paket erstellen"
-          }
-        }
-      }
-    },
-    "Delete" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Löschen"
-          }
-        }
-      }
-    },
-    "Delete %@?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ löschen?"
-          }
-        }
-      }
-    },
-    "Delete Song Pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Paket löschen"
-          }
-        }
-      }
-    },
-    "Developer Mode" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entwicklermodus"
-          }
-        }
-      }
-    },
-    "Discord" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discord"
-          }
-        }
-      }
-    },
-    "Done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        }
-      }
-    },
-    "Download" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laden"
-          }
-        }
-      }
-    },
-    "Download a pack to play it or print its cards." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lade ein Paket, um es zu spielen oder seine Karten zu drucken."
-          }
-        }
-      }
-    },
-    "Download a song pack to play." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lade ein Song-Paket, um zu spielen."
-          }
-        }
-      }
-    },
-    "Downloaded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geladen"
-          }
-        }
-      }
-    },
-    "Downloading cards…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karten werden geladen …"
-          }
-        }
-      }
-    },
-    "Drag into a gap in your timeline." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In eine Lücke deiner Zeitleiste ziehen."
-          }
-        }
-      }
-    },
-    "Drag the card into a gap in your timeline." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zieh die Karte in eine Lücke deiner Zeitleiste."
-          }
-        }
-      }
-    },
-    "Each song becomes a card. The year comes from Apple Music, which sometimes has the date of a remaster or compilation, so check the songs before printing." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Song wird zu einer Karte. Das Jahr kommt von Apple Music, wo manchmal das Datum eines Remasters oder einer Compilation steht. Prüfe die Songs also vor dem Drucken."
-          }
-        }
-      }
-    },
-    "Finding the song…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song wird gesucht …"
-          }
-        }
-      }
-    },
-    "Finish" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beenden"
-          }
-        }
-      }
-    },
-    "First to %lld points wins" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wer zuerst %lld Punkte hat, gewinnt"
-          }
-        }
-      }
-    },
-    "For the Party Game. With “Name the Song First”, a player picks the right title and artist out of three before placing the card." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für das Partyspiel. Mit „Zuerst den Song nennen“ wählt man vor dem Platzieren der Karte den richtigen Titel und Künstler aus drei Optionen."
-          }
-        }
-      }
-    },
-    "From Apple Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Apple Music"
-          }
-        }
-      }
-    },
-    "Game" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiel"
-          }
-        }
-      }
-    },
-    "German Hitster cards play with the Hitster song pack." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deutsche Hitster-Karten werden mit dem Hitster-Song-Paket gespielt."
-          }
-        }
-      }
-    },
-    "Get" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laden"
-          }
-        }
-      }
-    },
-    "Get a Song Pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Paket laden"
-          }
-        }
-      }
-    },
-    "Get Song Packs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Pakete laden"
-          }
-        }
-      }
-    },
-    "GitHub" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GitHub"
-          }
-        }
-      }
-    },
-    "Grab your cards and let the music play." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schnapp dir deine Karten und lass die Musik spielen."
-          }
-        }
-      }
-    },
-    "Guess the year of the song." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Errate das Jahr des Songs."
-          }
-        }
-      }
-    },
-    "Help & Feedback" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilfe & Feedback"
-          }
-        }
-      }
-    },
-    "Home" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
-          }
-        }
-      }
-    },
-    "How long a song plays before it pauses, and whether it starts somewhere in the middle instead of the beginning." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie lange ein Song läuft, bevor er pausiert, und ob er irgendwo in der Mitte statt am Anfang beginnt."
-          }
-        }
-      }
-    },
-    "Import" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importieren"
-          }
-        }
-      }
-    },
-    "Import songs.json" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "songs.json importieren"
-          }
-        }
-      }
-    },
-    "Imported from a file or made from Apple Music. They only exist on this device." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus einer Datei importiert oder aus Apple Music erstellt. Sie gibt es nur auf diesem Gerät."
-          }
-        }
-      }
-    },
-    "Keep Listening" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiterhören"
-          }
-        }
-      }
-    },
-    "Leave game" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiel verlassen"
-          }
-        }
-      }
-    },
-    "Let the music play." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lass die Musik spielen."
-          }
-        }
-      }
-    },
-    "Library" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mediathek"
-          }
-        }
-      }
-    },
-    "License" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lizenz"
-          }
-        }
-      }
-    },
-    "License text" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lizenztext"
-          }
-        }
-      }
-    },
-    "Lose a Point When Wrong" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punktabzug bei Fehlern"
-          }
-        }
-      }
-    },
-    "Name" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name"
-          }
-        }
-      }
-    },
-    "Name the Song First" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuerst den Song nennen"
-          }
-        }
-      }
-    },
-    "Name the Song Pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Paket benennen"
-          }
-        }
-      }
-    },
-    "New Game" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neues Spiel"
-          }
-        }
-      }
-    },
-    "New Song Pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neues Song-Paket"
-          }
-        }
-      }
-    },
-    "Next" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
-          }
-        }
-      }
-    },
-    "Next Card" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächste Karte"
-          }
-        }
-      }
-    },
-    "Next Song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächster Song"
-          }
-        }
-      }
-    },
-    "No cards needed: the phone picks the songs and keeps everyone's timeline and points." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Karten nötig: Das Handy wählt die Songs und merkt sich Zeitleisten und Punkte aller Spieler."
-          }
-        }
-      }
-    },
-    "No song packs yet. Download one below." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Song-Pakete. Lade unten eins herunter."
-          }
-        }
-      }
-    },
-    "Nobody knew it" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keiner wusste es"
-          }
-        }
-      }
-    },
-    "Nobody Knows It – Reveal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keiner weiß es – Aufdecken"
-          }
-        }
-      }
-    },
-    "Not a TrackStar Card" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine TrackStar-Karte"
-          }
-        }
-      }
-    },
-    "OK" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        }
-      }
-    },
-    "On This Device" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf diesem Gerät"
-          }
-        }
-      }
-    },
-    "On This Device · My Song Packs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf diesem Gerät · Meine Song-Pakete"
-          }
-        }
-      }
-    },
-    "On This Device · Public" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf diesem Gerät · Öffentlich"
-          }
-        }
-      }
-    },
-    "One artist's songs. In the Party Game you place them by album instead of year." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs eines Künstlers. Im Partyspiel ordnest du sie nach Album statt nach Jahr."
-          }
-        }
-      }
-    },
-    "Open in Apple Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Apple Music öffnen"
-          }
-        }
-      }
-    },
-    "Open in Safari" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Safari öffnen"
-          }
-        }
-      }
-    },
-    "Open-source libraries" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open-Source-Bibliotheken"
-          }
-        }
-      }
-    },
-    "Opens in Safari" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnet in Safari"
-          }
-        }
-      }
-    },
-    "Party Game" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partyspiel"
-          }
-        }
-      }
-    },
-    "Party Rules" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partyregeln"
-          }
-        }
-      }
-    },
-    "Pause" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
-    },
-    "Pick songs one by one from your library or all of Apple Music." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle Songs einzeln aus deiner Mediathek oder ganz Apple Music."
-          }
-        }
-      }
-    },
-    "Place after %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach %@ platzieren"
-          }
-        }
-      }
-    },
-    "Place before %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vor %@ platzieren"
-          }
-        }
-      }
-    },
-    "Placeholder summary text for this song pack that spans two lines" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Platzhaltertext für die Beschreibung dieses Song-Pakets über zwei Zeilen"
-          }
-        }
-      }
-    },
-    "Play" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abspielen"
-          }
-        }
-      }
-    },
-    "Play This Song Pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Song-Paket spielen"
-          }
-        }
-      }
-    },
-    "Play with printed cards: scan one, hear the song, place it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiel mit gedruckten Karten: Scannen, Song hören, platzieren."
-          }
-        }
-      }
-    },
-    "Players" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spieler"
-          }
-        }
-      }
-    },
-    "Players are remembered for the next game. Swipe left to forget one." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spieler werden fürs nächste Spiel gespeichert. Zum Entfernen nach links wischen."
-          }
-        }
-      }
-    },
-    "Playing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird gespielt"
-          }
-        }
-      }
-    },
-    "Playlists" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlists"
-          }
-        }
-      }
-    },
-    "Point the camera at a card's QR code. Its song pack is picked automatically." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richte die Kamera auf den QR-Code einer Karte. Ihr Song-Paket wird automatisch ausgewählt."
-          }
-        }
-      }
-    },
-    "Point the camera at the QR code of a card." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richte die Kamera auf den QR-Code einer Karte."
-          }
-        }
-      }
-    },
-    "Points to Win" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punkte zum Sieg"
-          }
-        }
-      }
-    },
-    "Print the cards double-sided, flipping on the long edge, then cut along the marks." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drucke die Karten doppelseitig (Wenden an der langen Kante) und schneide sie an den Markierungen aus."
-          }
-        }
-      }
-    },
-    "Print the cards double-sided, flipping on the long edge, then cut along the marks. They only play on this device: the song pack isn't in the repository." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drucke die Karten doppelseitig (Wenden an der langen Kante) und schneide sie an den Markierungen aus. Sie funktionieren nur auf diesem Gerät, da das Song-Paket nicht im Repository ist."
-          }
-        }
-      }
-    },
-    "Printable Cards" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Druckbare Karten"
-          }
-        }
-      }
-    },
-    "Random Start" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zufälliger Start"
-          }
-        }
-      }
-    },
-    "Recently Added" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt hinzugefügt"
-          }
-        }
-      }
-    },
-    "Replay" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiederholen"
-          }
-        }
-      }
-    },
-    "Report a Problem" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problem melden"
-          }
-        }
-      }
-    },
-    "Results" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ergebnisse"
-          }
-        }
-      }
-    },
-    "Reveal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufdecken"
-          }
-        }
-      }
-    },
-    "Right! +1 for %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richtig! +1 für %@"
-          }
-        }
-      }
-    },
-    "Scan a card" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karte scannen"
-          }
-        }
-      }
-    },
-    "Scan a card and the song plays. Guess its year, place it on your timeline, then reveal the card to check." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanne eine Karte und der Song läuft. Errate das Jahr, platziere sie in deiner Zeitleiste und deck die Karte dann zur Kontrolle auf."
-          }
-        }
-      }
-    },
-    "Scan, Listen, Guess" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scannen, Hören, Raten"
-          }
-        }
-      }
-    },
-    "Selected (%lld)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewählt (%lld)"
-          }
-        }
-      }
-    },
-    "Settings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        }
-      }
-    },
-    "Share" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen"
-          }
-        }
-      }
-    },
-    "Show Onboarding" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einführung zeigen"
-          }
-        }
-      }
-    },
-    "Shows the full license" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt die vollständige Lizenz"
-          }
-        }
-      }
-    },
-    "Skip" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überspringen"
-          }
-        }
-      }
-    },
-    "Snippet Length" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausschnittlänge"
-          }
-        }
-      }
-    },
-    "Someone knows the song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jemand kennt den Song"
-          }
-        }
-      }
-    },
-    "Something Went Wrong" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etwas ist schiefgelaufen"
-          }
-        }
-      }
-    },
-    "Something went wrong." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etwas ist schiefgelaufen."
-          }
-        }
-      }
-    },
-    "Song Not on Apple Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song nicht auf Apple Music"
-          }
-        }
-      }
-    },
-    "Song Pack Not Downloaded" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Paket nicht geladen"
-          }
-        }
-      }
-    },
-    "Song Packs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Pakete"
-          }
-        }
-      }
-    },
-    "Song Packs come from the TrackStar repository on GitHub. Each one has printable cards." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song-Pakete kommen aus dem TrackStar-Repository auf GitHub. Jedes hat druckbare Karten."
-          }
-        }
-      }
-    },
-    "Songs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs"
-          }
-        }
-      }
-    },
-    "Songs don't play, and the question mark card shows the song it hides." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs werden nicht abgespielt und die Fragezeichen-Karte zeigt den versteckten Song."
-          }
-        }
-      }
-    },
-    "Songs or artists" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs oder Künstler"
-          }
-        }
-      }
-    },
-    "Start" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starten"
-          }
-        }
-      }
-    },
-    "Start Playing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los geht's"
-          }
-        }
-      }
-    },
-    "Step %lld of %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritt %1$lld von %2$lld"
-          }
-        }
-      }
-    },
-    "Swipe right to play a song pack. Scanning a card switches to its song pack too." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach rechts wischen, um ein Song-Paket zu spielen. Auch das Scannen einer Karte wechselt zu ihrem Song-Paket."
-          }
-        }
-      }
-    },
-    "Switched to %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zu %@ gewechselt"
-          }
-        }
-      }
-    },
-    "Tap the card when someone knows the song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf die Karte, wenn jemand den Song kennt"
-          }
-        }
-      }
-    },
-    "The music game where you guess when a song came out." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Musikspiel, bei dem du errätst, wann ein Song erschienen ist."
-          }
-        }
-      }
-    },
-    "The song pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Song-Paket"
-          }
-        }
-      }
-    },
-    "The songs play through Apple Music, so TrackStar needs access. Playing full songs needs a subscription." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Songs laufen über Apple Music, daher braucht TrackStar Zugriff. Für ganze Songs brauchst du ein Abo."
-          }
-        }
-      }
-    },
-    "This app is built with the help of these open-source projects. Thank you to their authors and contributors." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese App basiert auf diesen Open-Source-Projekten. Danke an ihre Autoren und Mitwirkenden."
-          }
-        }
-      }
-    },
-    "This card belongs to the song pack “%@”. Download it to play the card." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Karte gehört zum Song-Paket „%@“. Lade es herunter, um die Karte zu spielen."
-          }
-        }
-      }
-    },
-    "This QR code doesn't belong to a TrackStar or German Hitster card." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser QR-Code gehört zu keiner TrackStar- oder deutschen Hitster-Karte."
-          }
-        }
-      }
-    },
-    "Title, artist, year or number" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titel, Künstler, Jahr oder Nummer"
-          }
-        }
-      }
-    },
-    "TrackStar Couldn't Start" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TrackStar konnte nicht starten"
-          }
-        }
-      }
-    },
-    "TrackStar makes printable cards for your own song packs. A songs.json is a list of {\"id\", \"title\", \"artist\", \"year\"} entries." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TrackStar erstellt druckbare Karten für deine eigenen Song-Pakete. Eine songs.json ist eine Liste von {\"id\", \"title\", \"artist\", \"year\"}-Einträgen."
-          }
-        }
-      }
-    },
-    "TrackStar needs access to Apple Music to play songs. Allow it in the Settings app." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TrackStar braucht Zugriff auf Apple Music, um Songs abzuspielen. Erlaube ihn in der Einstellungen-App."
-          }
-        }
-      }
-    },
-    "Try Again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut versuchen"
-          }
-        }
-      }
-    },
-    "Version" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version"
-          }
-        }
-      }
-    },
-    "Version %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version %@"
-          }
-        }
-      }
-    },
-    "Version %lld. Updates download automatically." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version %lld. Updates werden automatisch geladen."
-          }
-        }
-      }
-    },
-    "View on GitHub" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf GitHub ansehen"
-          }
-        }
-      }
-    },
-    "Welcome to TrackStar!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Willkommen bei TrackStar!"
-          }
-        }
-      }
-    },
-    "What's New" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuigkeiten"
-          }
-        }
-      }
-    },
-    "Which Songs?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welche Songs?"
-          }
-        }
-      }
-    },
-    "Who knows it?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wer weiß es?"
-          }
-        }
-      }
-    },
-    "Who Plays?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wer spielt?"
-          }
-        }
-      }
-    },
-    "Wrong song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falscher Song"
-          }
-        }
-      }
-    },
-    "Wrong spot" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falsche Stelle"
-          }
-        }
-      }
-    },
-    "You're all set!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles bereit!"
-          }
-        }
-      }
-    },
-    "You've got every song pack." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast alle Song-Pakete."
-          }
-        }
-      }
-    },
-    "Your Own" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene"
-          }
-        }
-      }
-    },
-    "Playing full songs needs a subscription." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für ganze Songs brauchst du ein Abo."
-          }
-        }
-      }
-    },
-    "Needs Spotify Premium and the Spotify app on this device." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braucht Spotify Premium und die Spotify-App auf diesem Gerät."
-          }
-        }
-      }
-    },
-    "Not connected to the music service." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht mit dem Musikdienst verbunden."
-          }
-        }
-      }
-    },
-    "Open the Spotify app to play songs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne die Spotify-App, um Songs abzuspielen."
-          }
-        }
-      }
-    },
-    "Playing songs with Spotify needs Spotify Premium." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Abspielen mit Spotify brauchst du Spotify Premium."
-          }
-        }
-      }
-    },
-    "Coming Soon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bald verfügbar"
-          }
-        }
-      }
-    },
-    "Not available in this version yet." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In dieser Version noch nicht verfügbar."
-          }
-        }
-      }
-    },
-    "Open in %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %@ öffnen"
-          }
-        }
-      }
-    },
-    "Song Not Found" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song nicht gefunden"
-          }
-        }
-      }
-    },
-    "No Access to Apple Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Zugriff auf Apple Music"
-          }
-        }
-      }
-    },
-    "Spotify Not Connected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify nicht verbunden"
-          }
-        }
-      }
-    },
-    "Open Spotify" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify öffnen"
-          }
-        }
-      }
-    },
-    "“%@” by %@ couldn't be found on %@. Here's the card anyway." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ von %2$@ wurde auf %3$@ nicht gefunden. Hier ist trotzdem die Karte."
-          }
-        }
-      }
-    },
-    "Connect your Spotify account to play songs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinde dein Spotify-Konto, um Songs abzuspielen."
-          }
-        }
-      }
-    },
-    "Spotify plays the songs in its app. Open Spotify, come back and tap play." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify spielt die Songs in seiner App ab. Öffne Spotify, komm zurück und tippe auf Abspielen."
-          }
-        }
-      }
-    },
-    "Connect Spotify" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify verbinden"
-          }
-        }
-      }
-    },
-    "Couldn't play the song. (%@)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Song konnte nicht abgespielt werden. (%@)"
-          }
-        }
-      }
-    },
-    "Your Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Musik"
-          }
-        }
-      }
-    },
-    "Pick where the songs play. You can change it later in Settings." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle, wo die Songs laufen. Du kannst das später in den Einstellungen ändern."
-          }
-        }
-      }
-    },
-    "“%@” by %@ isn't on %@. Here comes another song." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ von %2$@ ist nicht auf %3$@. Hier kommt ein anderer Song."
-          }
-        }
-      }
-    },
-    "Music" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Musik"
-          }
-        }
-      }
-    },
-    "Spotify Connected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify verbunden"
-          }
-        }
-      }
-    },
-    "Disconnect" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trennen"
-          }
-        }
-      }
-    },
-    "Couldn't Connect Spotify" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify konnte nicht verbunden werden"
-          }
-        }
-      }
-    },
-    "%@ +%lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ +%lld"
-          }
-        }
-      }
-    },
-    "%@ bought a card" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ hat eine Karte gekauft"
-          }
-        }
-      }
-    },
-    "%@ buzzed!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ hat gebuzzert!"
-          }
-        }
-      }
-    },
-    "%@ is the DJ" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ist DJ"
-          }
-        }
-      }
-    },
-    "%@ left the game." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ hat das Spiel verlassen."
-          }
-        }
-      }
-    },
-    "%@ places it blind…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ platziert blind …"
-          }
-        }
-      }
-    },
-    "%@ · %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@'s song" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song von %@"
-          }
-        }
-      }
-    },
-    "%@'s turn" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ist dran"
-          }
-        }
-      }
-    },
-    "%@, name it for a star" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, nenn ihn für einen Stern"
-          }
-        }
-      }
-    },
-    "%@, where does it really go?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, wo gehört er wirklich hin?"
-          }
-        }
-      }
-    },
-    "%@, your bet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, dein Tipp"
-          }
-        }
-      }
-    },
-    "%@. Players are remembered for the next game. Swipe left to forget one." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Spieler werden fürs nächste Spiel gespeichert. Zum Entfernen nach links wischen."
-          }
-        }
-      }
-    },
-    "%@: ?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: ?"
-          }
-        }
-      }
-    },
-    "%@s" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@er"
-          }
-        }
-      }
-    },
-    "%lld cards won" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Karten gewonnen"
-          }
-        }
-      }
-    },
-    "%lld lives" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Leben"
-          }
-        }
-      }
-    },
-    "%lld points" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Punkte"
-          }
-        }
-      }
-    },
-    "%lld · %lld%@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld · %2$lld%3$@"
-          }
-        }
-      }
-    },
-    "%lld/%lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld"
-          }
-        }
-      }
-    },
-    "%lld–%lld players" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld–%2$lld Spieler"
-          }
-        }
-      }
-    },
-    "+%lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld"
-          }
-        }
-      }
-    },
-    "1 player" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Spieler"
-          }
-        }
-      }
-    },
-    "1 player · Daily Mix" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Spieler · Daily Mix"
-          }
-        }
-      }
-    },
-    "15–25 min" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "15–25 Min."
-          }
-        }
-      }
-    },
-    "3 lives" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3 Leben"
-          }
-        }
-      }
-    },
-    "3 lives, 10-second intros, no replays" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3 Leben, 10-Sekunden-Intros, keine Wiederholung"
-          }
-        }
-      }
-    },
-    "3–10 min" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3–10 Min."
-          }
-        }
-      }
-    },
-    "5 lives, the era's color as a hint" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5 Leben, die Farbe der Ära als Tipp"
-          }
-        }
-      }
-    },
-    "A buzzer race, one snippet at a time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Buzzer-Rennen, Ausschnitt für Ausschnitt."
-          }
-        }
-      }
-    },
-    "After %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach %@"
-          }
-        }
-      }
-    },
-    "Again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nochmal"
-          }
-        }
-      }
-    },
-    "Already taken. Pick another gap." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schon vergeben. Wähl eine andere Lücke."
-          }
-        }
-      }
-    },
-    "Answering…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antwort läuft …"
-          }
-        }
-      }
-    },
-    "Artist packs swap years for albums. First to 20 points wins." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei Künstler-Paketen zählen Alben statt Jahre. Wer zuerst 20 Punkte hat, gewinnt."
-          }
-        }
-      }
-    },
-    "BUZZ" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BUZZ"
           }
         }
       }
@@ -2645,6 +848,16 @@
         }
       }
     },
+    "BUZZ" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BUZZ"
+          }
+        }
+      }
+    },
     "Buzz early for more points. First to %lld wins." : {
       "localizations" : {
         "de" : {
@@ -2661,6 +874,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buzzer drücken und den Song aus vier Optionen wählen. Je früher du buzzerst, desto mehr Punkte (4, 3, 2, 1)."
+          }
+        }
+      }
+    },
+    "by %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von %@"
+          }
+        }
+      }
+    },
+    "Can't Play This Song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song kann nicht abgespielt werden"
+          }
+        }
+      }
+    },
+    "Can't Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start nicht möglich"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Card Game" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartenspiel"
+          }
+        }
+      }
+    },
+    "Card Not Found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte nicht gefunden"
           }
         }
       }
@@ -2715,6 +988,26 @@
         }
       }
     },
+    "Choose a song pack first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle zuerst ein Song-Paket aus."
+          }
+        }
+      }
+    },
+    "Choose Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs auswählen"
+          }
+        }
+      }
+    },
     "Classic" : {
       "localizations" : {
         "de" : {
@@ -2735,6 +1028,46 @@
         }
       }
     },
+    "Coming Soon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bald verfügbar"
+          }
+        }
+      }
+    },
+    "Connect Spotify" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify verbinden"
+          }
+        }
+      }
+    },
+    "Connect your Spotify account to play songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dein Spotify-Konto, um Songs abzuspielen."
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        }
+      }
+    },
     "Continue Classic" : {
       "localizations" : {
         "de" : {
@@ -2745,12 +1078,123 @@
         }
       }
     },
-    "DJ: %@" : {
+    "Continue Game" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DJ: %@"
+            "value" : "Spiel fortsetzen"
+          }
+        }
+      }
+    },
+    "Copy Link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        }
+      }
+    },
+    "Couldn't Connect Spotify" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify konnte nicht verbunden werden"
+          }
+        }
+      }
+    },
+    "Couldn't download “%@”: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ konnte nicht geladen werden: %2$@"
+          }
+        }
+      }
+    },
+    "Couldn't Download %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht geladen werden"
+          }
+        }
+      }
+    },
+    "Couldn't Load the Cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten konnten nicht geladen werden"
+          }
+        }
+      }
+    },
+    "Couldn't load the song packs. Check your connection and pull to refresh." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Song-Pakete konnten nicht geladen werden. Prüfe deine Verbindung und zieh zum Aktualisieren nach unten."
+          }
+        }
+      }
+    },
+    "Couldn't play the song. (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Song konnte nicht abgespielt werden. (%@)"
+          }
+        }
+      }
+    },
+    "Couldn't play the song. Playing needs an Apple Music subscription. (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Song konnte nicht abgespielt werden. Zum Abspielen brauchst du ein Apple-Music-Abo. (%@)"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstellen"
+          }
+        }
+      }
+    },
+    "Create from Apple Music Playlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Apple-Music-Playlist erstellen"
+          }
+        }
+      }
+    },
+    "Create Your Own Song Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenes Song-Paket erstellen"
           }
         }
       }
@@ -2805,12 +1249,82 @@
         }
       }
     },
-    "Double Stars" : {
+    "Delete" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double Stars"
+            "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ löschen?"
+          }
+        }
+      }
+    },
+    "Delete Song Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Paket löschen"
+          }
+        }
+      }
+    },
+    "Developer Mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwicklermodus"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennen"
+          }
+        }
+      }
+    },
+    "Discord" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord"
+          }
+        }
+      }
+    },
+    "DJ: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DJ: %@"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
           }
         }
       }
@@ -2825,6 +1339,66 @@
         }
       }
     },
+    "Double Stars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double Stars"
+          }
+        }
+      }
+    },
+    "Download" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        }
+      }
+    },
+    "Download a pack to play it or print its cards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade ein Paket, um es zu spielen oder seine Karten zu drucken."
+          }
+        }
+      }
+    },
+    "Download a song pack to play." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade ein Song-Paket, um zu spielen."
+          }
+        }
+      }
+    },
+    "Downloaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladen"
+          }
+        }
+      }
+    },
+    "Downloading cards…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten werden geladen …"
+          }
+        }
+      }
+    },
     "Drag into a gap in the timeline." : {
       "localizations" : {
         "de" : {
@@ -2835,12 +1409,44 @@
         }
       }
     },
+    "Drag into a gap in your timeline." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In eine Lücke deiner Zeitleiste ziehen."
+          }
+        }
+      }
+    },
+    "Drag the card into a gap in your timeline." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh die Karte in eine Lücke deiner Zeitleiste."
+          }
+        }
+      }
+    },
     "Duet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duet"
+          }
+        }
+      }
+    },
+    "Each song becomes a card. The year comes from Apple Music, which sometimes has the date of a remaster or compilation, so check the songs before printing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Song wird zu einer Karte. Das Jahr kommt von Apple Music, wo manchmal das Datum eines Remasters oder einer Compilation steht. Prüfe die Songs also vor dem Drucken."
           }
         }
       }
@@ -2935,12 +1541,54 @@
         }
       }
     },
+    "Finding the song…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song wird gesucht …"
+          }
+        }
+      }
+    },
+    "Finish" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        }
+      }
+    },
+    "First to %lld points wins" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer zuerst %lld Punkte hat, gewinnt"
+          }
+        }
+      }
+    },
     "First to %lld points wins." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wer zuerst %lld Punkte hat, gewinnt."
+          }
+        }
+      }
+    },
+    "For the Party Game. With “Name the Song First”, a player picks the right title and artist out of three before placing the card." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Partyspiel. Mit „Zuerst den Song nennen“ wählt man vor dem Platzieren der Karte den richtigen Titel und Künstler aus drei Optionen."
           }
         }
       }
@@ -2961,6 +1609,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Runde gratis. Tipp auf deinen Namen."
+          }
+        }
+      }
+    },
+    "From Apple Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Apple Music"
+          }
+        }
+      }
+    },
+    "Game" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiel"
           }
         }
       }
@@ -2995,12 +1663,62 @@
         }
       }
     },
+    "German Hitster cards play with the Hitster song pack." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutsche Hitster-Karten werden mit dem Hitster-Song-Paket gespielt."
+          }
+        }
+      }
+    },
+    "Get" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        }
+      }
+    },
+    "Get a Song Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Paket laden"
+          }
+        }
+      }
+    },
+    "Get Song Packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Pakete laden"
+          }
+        }
+      }
+    },
     "Gig" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gig"
+          }
+        }
+      }
+    },
+    "GitHub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
           }
         }
       }
@@ -3025,6 +1743,16 @@
         }
       }
     },
+    "Grab your cards and let the music play." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnapp dir deine Karten und lass die Musik spielen."
+          }
+        }
+      }
+    },
     "Guess the exact year." : {
       "localizations" : {
         "de" : {
@@ -3045,12 +1773,83 @@
         }
       }
     },
+    "Guess the year of the song." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errate das Jahr des Songs."
+          }
+        }
+      }
+    },
+    "Help & Feedback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe & Feedback"
+          }
+        }
+      }
+    },
     "Higher or Lower" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Higher or Lower"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "How long a song plays before it pauses, and whether it starts somewhere in the middle instead of the beginning." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lange ein Song läuft, bevor er pausiert, und ob er irgendwo in der Mitte statt am Anfang beginnt."
+          }
+        }
+      }
+    },
+    "Import" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        }
+      }
+    },
+    "Import songs.json" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "songs.json importieren"
+          }
+        }
+      }
+    },
+    "Imported from a file or made from Apple Music. They only exist on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus einer Datei importiert oder aus Apple Music erstellt. Sie gibt es nur auf diesem Gerät."
           }
         }
       }
@@ -3105,6 +1904,17 @@
         }
       }
     },
+    "Keep Listening" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiterhören"
+          }
+        }
+      }
+    },
     "Later" : {
       "localizations" : {
         "de" : {
@@ -3125,12 +1935,74 @@
         }
       }
     },
+    "Leave game" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiel verlassen"
+          }
+        }
+      }
+    },
+    "Let the music play." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass die Musik spielen."
+          }
+        }
+      }
+    },
+    "Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediathek"
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lizenz"
+          }
+        }
+      }
+    },
+    "License text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lizenztext"
+          }
+        }
+      }
+    },
     "Lock In" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Festlegen"
+          }
+        }
+      }
+    },
+    "Lose a Point When Wrong" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punktabzug bei Fehlern"
           }
         }
       }
@@ -3145,12 +2017,53 @@
         }
       }
     },
+    "Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
     "Name it to win a life" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenn ihn und gewinn ein Leben"
+          }
+        }
+      }
+    },
+    "Name the Song First" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst den Song nennen"
+          }
+        }
+      }
+    },
+    "Name the Song Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Paket benennen"
           }
         }
       }
@@ -3205,6 +2118,37 @@
         }
       }
     },
+    "Needs Spotify Premium and the Spotify app on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht Spotify Premium und die Spotify-App auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "New Game" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Spiel"
+          }
+        }
+      }
+    },
+    "New Song Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Song-Paket"
+          }
+        }
+      }
+    },
     "Newer" : {
       "localizations" : {
         "de" : {
@@ -3215,12 +2159,63 @@
         }
       }
     },
+    "Next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        }
+      }
+    },
+    "Next Card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Karte"
+          }
+        }
+      }
+    },
+    "Next Song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Song"
+          }
+        }
+      }
+    },
     "Next Turn" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächster Zug"
+          }
+        }
+      }
+    },
+    "No Access to Apple Music" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Zugriff auf Apple Music"
+          }
+        }
+      }
+    },
+    "No cards needed: the phone picks the songs and keeps everyone's timeline and points." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Karten nötig: Das Handy wählt die Songs und merkt sich Zeitleisten und Punkte aller Spieler."
           }
         }
       }
@@ -3255,6 +2250,16 @@
         }
       }
     },
+    "No song packs yet. Download one below." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Song-Pakete. Lade unten eins herunter."
+          }
+        }
+      }
+    },
     "Nobody buzzes? The player with the fewest cards places it blind. First to 15 points wins." : {
       "localizations" : {
         "de" : {
@@ -3265,12 +2270,34 @@
         }
       }
     },
+    "Nobody knew it" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner wusste es"
+          }
+        }
+      }
+    },
     "Nobody knew it. %@, place it blind!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keiner wusste es. %@, platzier blind!"
+          }
+        }
+      }
+    },
+    "Nobody Knows It – Reveal" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner weiß es – Aufdecken"
           }
         }
       }
@@ -3295,6 +2322,46 @@
         }
       }
     },
+    "Not a TrackStar Card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine TrackStar-Karte"
+          }
+        }
+      }
+    },
+    "Not available in this version yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser Version noch nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Not connected to the music service." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mit dem Musikdienst verbunden."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "Older" : {
       "localizations" : {
         "de" : {
@@ -3305,12 +2372,52 @@
         }
       }
     },
+    "On This Device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät"
+          }
+        }
+      }
+    },
+    "On This Device · My Song Packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät · Meine Song-Pakete"
+          }
+        }
+      }
+    },
+    "On This Device · Public" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät · Öffentlich"
+          }
+        }
+      }
+    },
     "On your turn the phone plays a song and you place it in your timeline." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wenn du dran bist, spielt das Handy einen Song und du platzierst ihn in deiner Zeitleiste."
+          }
+        }
+      }
+    },
+    "One artist's songs. In the Party Game you place them by album instead of year." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs eines Künstlers. Im Partyspiel ordnest du sie nach Album statt nach Jahr."
           }
         }
       }
@@ -3355,6 +2462,98 @@
         }
       }
     },
+    "Open in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ öffnen"
+          }
+        }
+      }
+    },
+    "Open in Apple Music" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Apple Music öffnen"
+          }
+        }
+      }
+    },
+    "Open in Safari" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Safari öffnen"
+          }
+        }
+      }
+    },
+    "Open Spotify" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify öffnen"
+          }
+        }
+      }
+    },
+    "Open the Spotify app to play songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Spotify-App, um Songs abzuspielen."
+          }
+        }
+      }
+    },
+    "Open-source libraries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open-Source-Bibliotheken"
+          }
+        }
+      }
+    },
+    "Opens in Safari" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet in Safari"
+          }
+        }
+      }
+    },
+    "Party Game" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partyspiel"
+          }
+        }
+      }
+    },
+    "Party Rules" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partyregeln"
+          }
+        }
+      }
+    },
     "Pass the phone. First to %lld cards wins." : {
       "localizations" : {
         "de" : {
@@ -3365,12 +2564,62 @@
         }
       }
     },
+    "Pause" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
     "Pick several to mix them into one deck. Mixed artist packs are placed by year." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähl mehrere, um sie zu einem Stapel zu mischen. Gemischte Künstler-Pakete werden nach Jahr platziert."
+          }
+        }
+      }
+    },
+    "Pick songs one by one from your library or all of Apple Music." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Songs einzeln aus deiner Mediathek oder ganz Apple Music."
+          }
+        }
+      }
+    },
+    "Pick where the songs play. You can change it later in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, wo die Songs laufen. Du kannst das später in den Einstellungen ändern."
+          }
+        }
+      }
+    },
+    "Place after %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %@ platzieren"
+          }
+        }
+      }
+    },
+    "Place before %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor %@ platzieren"
           }
         }
       }
@@ -3415,6 +2664,26 @@
         }
       }
     },
+    "Placeholder summary text for this song pack that spans two lines" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platzhaltertext für die Beschreibung dieses Song-Pakets über zwei Zeilen"
+          }
+        }
+      }
+    },
+    "Play" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abspielen"
+          }
+        }
+      }
+    },
     "Play Again" : {
       "localizations" : {
         "de" : {
@@ -3431,6 +2700,149 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Online spielen"
+          }
+        }
+      }
+    },
+    "Play This Song Pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Song-Paket spielen"
+          }
+        }
+      }
+    },
+    "Play with printed cards: scan one, hear the song, place it." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiel mit gedruckten Karten: Scannen, Song hören, platzieren."
+          }
+        }
+      }
+    },
+    "Players" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spieler"
+          }
+        }
+      }
+    },
+    "Players are remembered for the next game. Swipe left to forget one." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spieler werden fürs nächste Spiel gespeichert. Zum Entfernen nach links wischen."
+          }
+        }
+      }
+    },
+    "Playing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gespielt"
+          }
+        }
+      }
+    },
+    "Playing full songs needs a subscription." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ganze Songs brauchst du ein Abo."
+          }
+        }
+      }
+    },
+    "Playing songs with Spotify needs Spotify Premium." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Abspielen mit Spotify brauchst du Spotify Premium."
+          }
+        }
+      }
+    },
+    "Playlists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlists"
+          }
+        }
+      }
+    },
+    "Point the camera at a card's QR code. Its song pack is picked automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte die Kamera auf den QR-Code einer Karte. Ihr Song-Paket wird automatisch ausgewählt."
+          }
+        }
+      }
+    },
+    "Point the camera at the QR code of a card." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte die Kamera auf den QR-Code einer Karte."
+          }
+        }
+      }
+    },
+    "Points to Win" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkte zum Sieg"
+          }
+        }
+      }
+    },
+    "Print the cards double-sided, flipping on the long edge, then cut along the marks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucke die Karten doppelseitig (Wenden an der langen Kante) und schneide sie an den Markierungen aus."
+          }
+        }
+      }
+    },
+    "Print the cards double-sided, flipping on the long edge, then cut along the marks. They only play on this device: the song pack isn't in the repository." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucke die Karten doppelseitig (Wenden an der langen Kante) und schneide sie an den Markierungen aus. Sie funktionieren nur auf diesem Gerät, da das Song-Paket nicht im Repository ist."
+          }
+        }
+      }
+    },
+    "Printable Cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckbare Karten"
           }
         }
       }
@@ -3485,6 +2897,66 @@
         }
       }
     },
+    "Random Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zufälliger Start"
+          }
+        }
+      }
+    },
+    "Recently Added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt hinzugefügt"
+          }
+        }
+      }
+    },
+    "Replay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
+          }
+        }
+      }
+    },
+    "Report a Problem" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem melden"
+          }
+        }
+      }
+    },
+    "Results" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnisse"
+          }
+        }
+      }
+    },
+    "Reveal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufdecken"
+          }
+        }
+      }
+    },
     "Right spot: you keep the card. Wrong, but a challenger got it right: they steal it." : {
       "localizations" : {
         "de" : {
@@ -3511,6 +2983,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Richtig! %@ behält sie"
+          }
+        }
+      }
+    },
+    "Right! +1 for %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtig! +1 für %@"
           }
         }
       }
@@ -3595,6 +3078,36 @@
         }
       }
     },
+    "Scan a card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte scannen"
+          }
+        }
+      }
+    },
+    "Scan a card and the song plays. Guess its year, place it on your timeline, then reveal the card to check." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanne eine Karte und der Song läuft. Errate das Jahr, platziere sie in deiner Zeitleiste und deck die Karte dann zur Kontrolle auf."
+          }
+        }
+      }
+    },
+    "Scan, Listen, Guess" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannen, Hören, Raten"
+          }
+        }
+      }
+    },
     "Scan, listen, place" : {
       "localizations" : {
         "de" : {
@@ -3625,12 +3138,62 @@
         }
       }
     },
+    "Selected (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählt (%lld)"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        }
+      }
+    },
     "Shorter snippets: 1, 3, 6 and 10 seconds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kürzere Ausschnitte: 1, 3, 6 und 10 Sekunden."
+          }
+        }
+      }
+    },
+    "Show Onboarding" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einführung zeigen"
+          }
+        }
+      }
+    },
+    "Shows the full license" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die vollständige Lizenz"
           }
         }
       }
@@ -3705,12 +3268,32 @@
         }
       }
     },
+    "Skip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        }
+      }
+    },
     "Snippet %lld of 4 · %lld s" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ausschnitt %1$lld von 4 · %2$lld s"
+          }
+        }
+      }
+    },
+    "Snippet Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschnittlänge"
           }
         }
       }
@@ -3725,12 +3308,124 @@
         }
       }
     },
+    "Someone knows the song" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jemand kennt den Song"
+          }
+        }
+      }
+    },
+    "Something Went Wrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen"
+          }
+        }
+      }
+    },
+    "Something went wrong." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen."
+          }
+        }
+      }
+    },
     "Song" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Song"
+          }
+        }
+      }
+    },
+    "Song Not Found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song nicht gefunden"
+          }
+        }
+      }
+    },
+    "Song Not on Apple Music" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song nicht auf Apple Music"
+          }
+        }
+      }
+    },
+    "Song Pack Not Downloaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Paket nicht geladen"
+          }
+        }
+      }
+    },
+    "Song Packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Pakete"
+          }
+        }
+      }
+    },
+    "Song Packs come from the TrackStar repository on GitHub. Each one has printable cards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song-Pakete kommen aus dem TrackStar-Repository auf GitHub. Jedes hat druckbare Karten."
+          }
+        }
+      }
+    },
+    "Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        }
+      }
+    },
+    "Songs don't play, and the question mark card shows the song it hides." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs werden nicht abgespielt und die Fragezeichen-Karte zeigt den versteckten Song."
+          }
+        }
+      }
+    },
+    "Songs or artists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs oder Künstler"
           }
         }
       }
@@ -3745,6 +3440,36 @@
         }
       }
     },
+    "Spotify Connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify verbunden"
+          }
+        }
+      }
+    },
+    "Spotify Not Connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify nicht verbunden"
+          }
+        }
+      }
+    },
+    "Spotify plays the songs in its app. Open Spotify, come back and tap play." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify spielt die Songs in seiner App ab. Öffne Spotify, komm zurück und tippe auf Abspielen."
+          }
+        }
+      }
+    },
     "Stadium" : {
       "localizations" : {
         "de" : {
@@ -3755,12 +3480,42 @@
         }
       }
     },
+    "Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starten"
+          }
+        }
+      }
+    },
+    "Start Playing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht's"
+          }
+        }
+      }
+    },
     "Start with %lld Packs" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit %lld Paketen starten"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %1$lld von %2$lld"
           }
         }
       }
@@ -3795,6 +3550,26 @@
         }
       }
     },
+    "Swipe right to play a song pack. Scanning a card switches to its song pack too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach rechts wischen, um ein Song-Paket zu spielen. Auch das Scannen einer Karte wechselt zu ihrem Song-Paket."
+          }
+        }
+      }
+    },
+    "Switched to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu %@ gewechselt"
+          }
+        }
+      }
+    },
     "Take turns. Challenge. Steal." : {
       "localizations" : {
         "de" : {
@@ -3821,6 +3596,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tippe auf eine Lücke oder zieh die Karte dorthin."
+          }
+        }
+      }
+    },
+    "Tap the card when someone knows the song" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf die Karte, wenn jemand den Song kennt"
           }
         }
       }
@@ -3855,6 +3641,16 @@
         }
       }
     },
+    "The music game where you guess when a song came out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Musikspiel, bei dem du errätst, wann ein Song erschienen ist."
+          }
+        }
+      }
+    },
     "The next player teams up: right, and you both keep the card." : {
       "localizations" : {
         "de" : {
@@ -3865,12 +3661,33 @@
         }
       }
     },
+    "The song pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Song-Paket"
+          }
+        }
+      }
+    },
     "The song plays in snippets: 2, 8, 20, then 30 seconds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Song läuft in Ausschnitten: 2, 8, 20, dann 30 Sekunden."
+          }
+        }
+      }
+    },
+    "The songs play through Apple Music, so TrackStar needs access. Playing full songs needs a subscription." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Songs laufen über Apple Music, daher braucht TrackStar Zugriff. Für ganze Songs brauchst du ein Abo."
           }
         }
       }
@@ -3915,12 +3732,52 @@
         }
       }
     },
+    "This app is built with the help of these open-source projects. Thank you to their authors and contributors." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App basiert auf diesen Open-Source-Projekten. Danke an ihre Autoren und Mitwirkenden."
+          }
+        }
+      }
+    },
+    "This card belongs to the song pack “%@”. Download it to play the card." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Karte gehört zum Song-Paket „%@“. Lade es herunter, um die Karte zu spielen."
+          }
+        }
+      }
+    },
+    "This QR code doesn't belong to a TrackStar or German Hitster card." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser QR-Code gehört zu keiner TrackStar- oder deutschen Hitster-Karte."
+          }
+        }
+      }
+    },
     "Three lives. Every 5th song is golden: guess its decade for an extra one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drei Leben. Jeder 5. Song ist golden: Errate sein Jahrzehnt für ein Extraleben."
+          }
+        }
+      }
+    },
+    "Title, artist, year or number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel, Künstler, Jahr oder Nummer"
           }
         }
       }
@@ -3945,12 +3802,112 @@
         }
       }
     },
+    "TrackStar Couldn't Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrackStar konnte nicht starten"
+          }
+        }
+      }
+    },
+    "TrackStar makes printable cards for your own song packs. A songs.json is a list of {\"id\", \"title\", \"artist\", \"year\"} entries." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrackStar erstellt druckbare Karten für deine eigenen Song-Pakete. Eine songs.json ist eine Liste von {\"id\", \"title\", \"artist\", \"year\"}-Einträgen."
+          }
+        }
+      }
+    },
+    "TrackStar needs access to Apple Music to play songs. Allow it in the Settings app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TrackStar braucht Zugriff auf Apple Music, um Songs abzuspielen. Erlaube ihn in der Einstellungen-App."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "Version %lld. Updates download automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %lld. Updates werden automatisch geladen."
+          }
+        }
+      }
+    },
+    "View on GitHub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf GitHub ansehen"
+          }
+        }
+      }
+    },
     "Waiting for the host…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warten auf den Host …"
+          }
+        }
+      }
+    },
+    "Welcome to TrackStar!" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen bei TrackStar!"
+          }
+        }
+      }
+    },
+    "What's New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuigkeiten"
           }
         }
       }
@@ -3971,6 +3928,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Welches Jahrzehnt? Richtig bringt ein Leben."
+          }
+        }
+      }
+    },
+    "Which Songs?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Songs?"
+          }
+        }
+      }
+    },
+    "Who knows it?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer weiß es?"
+          }
+        }
+      }
+    },
+    "Who Plays?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer spielt?"
           }
         }
       }
@@ -4025,6 +4014,28 @@
         }
       }
     },
+    "Wrong song" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falscher Song"
+          }
+        }
+      }
+    },
+    "Wrong spot" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falsche Stelle"
+          }
+        }
+      }
+    },
     "Wrong spot, %@" : {
       "localizations" : {
         "de" : {
@@ -4075,32 +4086,42 @@
         }
       }
     },
-    "–" : {
+    "You're all set!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "–"
+            "value" : "Alles bereit!"
           }
         }
       }
     },
-    "≈ 20 min" : {
+    "You've got every song pack." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "≈ 20 Min."
+            "value" : "Du hast alle Song-Pakete."
           }
         }
       }
     },
-    "≈ 30 min" : {
+    "Your Music" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "≈ 30 Min."
+            "value" : "Deine Musik"
+          }
+        }
+      }
+    },
+    "Your Own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene"
           }
         }
       }
