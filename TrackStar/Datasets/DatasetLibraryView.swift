@@ -154,7 +154,8 @@ struct DatasetLibraryView: View {
             NavigationLink { detail(pack) } label: {
                 VStack(spacing: 18) {
                     PackCover(name: pack.name, icon: pack.icon, width: 170)
-                        .padding(.top, 24)
+                        .padding(.top, 16)
+                        .padding(.bottom, 28) // the tilted cards behind
                     Text(pack.name)
                         .font(.system(.largeTitle, design: .rounded, weight: .black))
                         .multilineTextAlignment(.center)
@@ -211,7 +212,8 @@ struct DatasetLibraryView: View {
                         .frame(width: 150, height: 142, alignment: .bottomLeading)
                     Text(pack.name)
                         .font(.headline)
-                        .lineLimit(1)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2, reservesSpace: true)
                     if let dataset = pack.dataset {
                         Text("\(dataset.songCount) songs").font(.caption).foregroundStyle(.secondary)
                     }

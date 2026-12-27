@@ -31,6 +31,7 @@ struct MusicServicePicker: View {
                         if !service.isAvailable {
                             Text("Coming Soon")
                                 .font(.caption2.weight(.semibold))
+                                .fixedSize()
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(.quaternary, in: Capsule())

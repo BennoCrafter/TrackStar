@@ -165,18 +165,20 @@ private struct JamTableView: View {
 
     var body: some View {
         ZStack {
-            TintedBackground(year: revealedYear)
-            GeometryReader { geometry in
-                content(geometry.size)
-                    .frame(width: geometry.size.width, height: geometry.size.height)
+            TintedBackground(year: revealedYear ?? GameMode.party(.jamSession).year)
+            VStack(spacing: 0) {
+                header.zIndex(-1) // the light falls behind the cards and buttons
+                GeometryReader { geometry in
+                    content(geometry.size)
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 8)
+                .transition(.blurReplace)
+                .id(jam.phase)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
-            .transition(.blurReplace)
-            .id(jam.phase)
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.85), value: jam.phase)
-        .safeAreaInset(edge: .top) { header }
         .environment(\.albumOrder, jam.deck.albumOrder)
         .sensoryFeedback(trigger: jam.phase) { _, phase in
             if case let .revealed(_, correct, _) = phase { return correct ? .success : .error }

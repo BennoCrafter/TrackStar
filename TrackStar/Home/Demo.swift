@@ -6,16 +6,22 @@
     /// mode with sample players and a song pack, in developer mode so nothing needs to play.
     enum Demo {
         static let players = ["Anna", "Ben", "Clara", "David"]
+        static let packs = ["60s-70s-classics", "80s-hits", "90s-hits", "2000s-throwbacks"]
 
         static var step: String? {
             UserDefaults.standard.string(forKey: "demoStep")
+        }
+
+        /// `-demo store` and `-demo settings` open those sheets on the home screen.
+        static func opens(_ sheet: String) -> Bool {
+            UserDefaults.standard.string(forKey: "demo") == sheet
         }
 
         /// Skips the setup screens when a step is asked for.
         static var setup: PartySetup? {
             guard step != nil else { return nil }
             return PartySetup(players: players.enumerated().map { PartyPlayer(name: $1, stars: $0 % 4, isRookie: $0 == 1, timeline: []) },
-                              datasetIDs: ["80s-hits"])
+                              datasetIDs: packs)
         }
 
         /// Plays a few moves so `-demoStep` shows the screen asked for.
@@ -23,9 +29,11 @@
             guard let step else { return }
             switch model {
             case let party as PartyModel:
-                for _ in 0 ..< 6 {
+                for _ in 0 ..< 18 {
                     // Some cards in every timeline first, so it looks like a game in progress.
-                    party.draw(); party.startPlacing(); party.place(at: 0); party.noChallenge(); party.name(nil); party.endTurn()
+                    party.draw(); party.startPlacing()
+                    party.place(at: party.card.map { party.deck.slot(for: $0, in: party.current.timeline) } ?? 0)
+                    party.noChallenge(); party.name(nil); party.endTurn()
                 }
                 guard step != "ready" else { return }
                 party.draw()
@@ -40,7 +48,7 @@
             case let jam as JamSessionModel:
                 guard step != "ready" else { return }
                 jam.start()
-                for _ in 0 ..< 4 { jam.startPlacing(); jam.place(at: 0); jam.name(nil); jam.next() }
+                for _ in 0 ..< 4 { jam.startPlacing(); jam.place(at: jam.card.map { jam.deck.slot(for: $0, in: jam.timeline) } ?? 0); jam.name(nil); jam.next() }
                 if step == "listening" { return }
                 jam.startPlacing()
                 if step == "placing" { return }
@@ -67,9 +75,8 @@
             UserDefaults.standard.set(true, forKey: SettingsKey.devMode)
             UserDefaults.standard.set(true, forKey: SettingsKey.hasSeenOnboarding)
             @Dependency(\.defaultDatabase) var database
-            if (try? await database.read({ try Dataset.find("80s-hits").fetchOne($0) })) == nil {
-                try? await Library.install(Library.info("80s-hits"))
-                try? Library.activate("80s-hits")
+            for pack in packs where (try? await database.read({ try Dataset.find(pack).fetchOne($0) })) == nil {
+                try? await Library.install(Library.info(pack))
             }
             try? await database.write { db in
                 for name in players {

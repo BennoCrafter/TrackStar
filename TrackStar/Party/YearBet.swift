@@ -143,7 +143,7 @@ private struct YearBetTable: View {
 
     var body: some View {
         ZStack {
-            TintedBackground(year: bet.phase == .revealed ? bet.card?.year : nil)
+            TintedBackground(year: bet.phase == .revealed ? bet.card?.year : GameMode.party(.yearBet).year)
             GeometryReader { geometry in
                 content(geometry.size)
                     .frame(width: geometry.size.width, height: geometry.size.height)
@@ -227,9 +227,9 @@ private struct YearBetTable: View {
             }
         }
         .onAppear {
-            if !bet.positions.contains(pick) {
-                pick = (bet.positions.lowerBound + bet.positions.upperBound) / 2
-            }
+            // The middle, or the free year next to it.
+            let middle = (bet.positions.lowerBound + bet.positions.upperBound) / 2
+            pick = bet.positions.filter { !bet.isTaken($0) }.min { abs($0 - middle) < abs($1 - middle) } ?? middle
         }
     }
 
@@ -311,7 +311,8 @@ private struct RadioDial: View {
     }
 
     private func spacing(_ width: CGFloat) -> CGFloat {
-        let normal: CGFloat = byAlbum ? 150 : 24
+        // A pack of one decade spreads over the dial.
+        let normal: CGFloat = byAlbum ? 150 : max(24, min(64, (width - 120) / CGFloat(bet.positions.count)))
         guard let answer, let farthest = bet.guesses.map({ abs($0.position - answer) }).max(), farthest > 0 else { return normal }
         return min(normal, (width / 2 - 50) / CGFloat(farthest))
     }
@@ -329,6 +330,7 @@ private struct RadioDial: View {
                     .overlay {
                         RoundedRectangle(cornerRadius: height * 0.16, style: .continuous).strokeBorder(.white.opacity(0.15))
                     }
+                needle
                 ZStack {
                     ForEach(Array(bet.positions), id: \.self) { position in
                         mark(position, spacing: spacing)
@@ -342,7 +344,6 @@ private struct RadioDial: View {
                 .mask(LinearGradient(stops: [.init(color: .clear, location: 0.01), .init(color: .black, location: 0.1),
                                              .init(color: .black, location: 0.9), .init(color: .clear, location: 0.99)],
                                      startPoint: .leading, endPoint: .trailing))
-                needle
             }
             .contentShape(Rectangle())
             .gesture(drag(spacing: spacing), isEnabled: answer == nil)

@@ -81,6 +81,9 @@ struct PartySetupView: View {
             .task {
                 if let setup = Demo.setup {
                     try? start(setup)
+                } else if Demo.opens(mode.rawValue) {
+                    seated = Demo.players
+                    rookies = ["Ben"]
                 }
             }
         #endif
@@ -349,7 +352,7 @@ struct PackGrid: View {
     var allowsSeveral = true
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 26) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16, alignment: .top)], spacing: 26) {
             ForEach(datasets) { dataset in
                 let isPicked = picked.contains(dataset.id)
                 Button {
@@ -364,7 +367,7 @@ struct PackGrid: View {
                     VStack(spacing: 12) {
                         PackCover(name: dataset.displayName, icon: dataset.icon, width: 100)
                             .padding(.trailing, 14)
-                            .padding(.top, 14)
+                            .padding(.vertical, 14)
                             .scaleEffect(isPicked ? 1 : 0.9)
                             .opacity(isPicked ? 1 : 0.6)
                             .overlay(alignment: .bottomTrailing) {
@@ -376,7 +379,7 @@ struct PackGrid: View {
                                 }
                             }
                         VStack(spacing: 2) {
-                            Text(dataset.displayName).font(.headline).lineLimit(1)
+                            Text(dataset.displayName).font(.headline).multilineTextAlignment(.center).lineLimit(2)
                             Text("\(dataset.songCount) songs").font(.caption).foregroundStyle(.secondary)
                         }
                     }

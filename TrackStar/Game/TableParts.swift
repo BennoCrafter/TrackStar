@@ -132,7 +132,7 @@ struct MiniCard: View {
 
     /// "1963 · Track 2"; the track number once the music service found the song on this album.
     private var albumDetail: String {
-        [track.year.map(String.init), trackNumbers[track.number].map { "Track \($0)" }]
+        [track.year.map(String.init), trackNumbers[track.number].map { String(localized: "Track \($0)") }]
             .compactMap { $0 }
             .joined(separator: " · ")
     }
@@ -194,11 +194,20 @@ struct MysteryCard: View {
     var eraHint: Int?
     @AppStorage(SettingsKey.devMode) private var devMode = false
 
+    private var showsAnswer: Bool {
+        #if DEBUG
+            devMode && Demo.step == nil
+        #else
+            devMode
+        #endif
+    }
+
     private var background: LinearGradient {
         if let eraHint {
             return PeriodGradient.gradient(for: eraHint)
         }
-        return LinearGradient(colors: [.accentColor, .accentColor.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        // Opaque and not the tint: the card lies on others, in games with their own color.
+        return LinearGradient(colors: [Color(hex: 0xFFB020), Color(hex: 0xD9730D)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     var body: some View {
@@ -212,7 +221,7 @@ struct MysteryCard: View {
                     .strokeBorder(.white.opacity(0.3), lineWidth: 1)
             }
             .overlay(alignment: .bottom) {
-                if devMode, let track {
+                if showsAnswer, let track {
                     Text("\(track.artist) – \(track.title) · \(track.year.map(String.init) ?? "?")")
                         .font(.system(size: max(10, width * 0.06), weight: .semibold))
                         .multilineTextAlignment(.center)
@@ -228,7 +237,7 @@ struct MysteryCard: View {
                         .padding(width * 0.08)
                 }
             }
-            .shadow(color: (eraHint == nil ? Color.accentColor : PeriodGradient.colors(for: eraHint).0).opacity(0.4), radius: 20, y: 10)
+            .shadow(color: .black.opacity(0.4), radius: width * 0.08, y: width * 0.05)
             .overlay(alignment: .topTrailing) {
                 if eraHint != nil {
                     Image(systemName: "lightbulb.fill")
@@ -572,17 +581,17 @@ struct Countdown: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(.white.opacity(0.15), lineWidth: 8)
+            Circle().stroke(.white.opacity(0.15), lineWidth: 6)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(left <= 2 ? Color.red : .orange, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .stroke(left <= 2 ? Color.red : .orange, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(left)")
-                .font(.system(size: 34, weight: .black, design: .rounded))
+                .font(.system(size: 26, weight: .black, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText(countsDown: true))
         }
-        .frame(width: 84, height: 84)
+        .frame(width: 60, height: 60)
         .sensoryFeedback(.impact(weight: .light), trigger: left)
         .task {
             withAnimation(.linear(duration: Double(seconds))) { progress = 0 }
@@ -629,9 +638,9 @@ struct PlayerBar: View {
                                     .contentTransition(.numericText())
                                     .fontWeight(.black)
                             }
-                            .font(.subheadline.weight(.semibold))
+                            .font(.footnote.weight(.semibold))
                             .padding(.leading, 4)
-                            .padding(.trailing, 14)
+                            .padding(.trailing, 12)
                             .padding(.vertical, 4)
                             .foregroundStyle(chip.isActive ? .black : .white)
                             .background(chip.isActive ? .white : .white.opacity(0.12), in: Capsule())
@@ -641,6 +650,9 @@ struct PlayerBar: View {
                         }
                     }
                 }
+                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                // Fades out instead of a hard cut where more players follow.
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.95), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
                 .onChange(of: chips.first(where: \.isActive)?.id) { _, active in
                     withAnimation { proxy.scrollTo(active, anchor: .center) }
                 }

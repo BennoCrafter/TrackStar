@@ -79,10 +79,10 @@ struct SettingsView: View {
     private var partyRulesSection: some View {
         Section {
             Stepper(value: $winningScore, in: 3 ... 30) {
-                LabeledContent {
-                    Text("\(winningScore)").monospacedDigit()
-                } label: {
+                HStack {
                     Label("Cards to Win", systemImage: "trophy")
+                    Spacer()
+                    Text("\(winningScore)").monospacedDigit().foregroundStyle(.secondary)
                 }
             }
 

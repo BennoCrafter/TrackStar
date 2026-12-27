@@ -6,7 +6,8 @@ import SwiftUI
 struct OnboardingView: View {
     @Binding var hasSeenOnboarding: Bool
 
-    @State private var step: Step = .welcome
+    /// `-onboardingStep 3` starts there, for screenshots.
+    @State private var step = Step(rawValue: UserDefaults.standard.integer(forKey: "onboardingStep")) ?? .welcome
     @State private var isMovingForward = true
     /// While the music service asks for access; a second tap would skip a page.
     @State private var isConnecting = false
@@ -112,7 +113,7 @@ struct OnboardingView: View {
                 Spacer()
                 if step != .done {
                     Button("Skip", action: finish)
-                        .font(.headline)
+                        .font(.subheadline.weight(.semibold)) // "Überspringen" beside the dots
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 44, minHeight: 44)
                 }

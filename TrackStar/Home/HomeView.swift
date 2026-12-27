@@ -135,6 +135,12 @@ struct HomeView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(isPresented: $showingLibrary) { DatasetLibrarySheet() }
+            #if DEBUG
+                .task {
+                    showingLibrary = Demo.opens("store")
+                    showingSettings = Demo.opens("settings")
+                }
+            #endif
         }
     }
 

@@ -289,7 +289,7 @@ struct QuickDrawTable: View {
 
     var body: some View {
         ZStack {
-            TintedBackground(year: revealedYear)
+            TintedBackground(year: revealedYear ?? GameMode.party(.quickDraw).year)
             GeometryReader { geometry in
                 content(geometry.size)
                     .frame(width: geometry.size.width, height: geometry.size.height)

@@ -40,7 +40,8 @@ struct CardBlank<Content: View>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: width * 0.12, style: .continuous)
-        content
+        // A stack, so a card without content is still a card.
+        ZStack { content }
             .foregroundStyle(.white)
             .frame(width: width, height: width)
             .background {
@@ -123,12 +124,17 @@ struct PlayerAvatar: View {
     let name: String
     var size: CGFloat = 56
 
+    /// Every seventh period, so names whose sums are close still look different.
+    private var year: Int {
+        1950 + name.unicodeScalars.reduce(0) { $0 &+ Int($1.value) } % 16 * 7 % 16 * 5
+    }
+
     var body: some View {
         Text(name.prefix(1).uppercased())
             .font(.system(size: size * 0.45, weight: .black, design: .rounded))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(PeriodGradient.gradient(for: PackCover.year(for: name)), in: Circle())
+            .background(PeriodGradient.gradient(for: year), in: Circle())
             .overlay { Circle().strokeBorder(.white.opacity(0.35), lineWidth: max(1, size * 0.035)) }
             .accessibilityHidden(true)
     }
