@@ -13,6 +13,7 @@ struct WinnerView: View {
     let players: [Standing]
     let finish: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
     /// One trigger per burst spot, fired one after another.
     @State private var bursts = Array(repeating: 0, count: 7)
@@ -31,15 +32,14 @@ struct WinnerView: View {
                 RadialGradient(colors: [.yellow.opacity(0.45), .clear], center: .center, startRadius: 0, endRadius: unit)
                     .scaleEffect(appeared ? 1 : 0.2)
 
-                HStack(spacing: unit * 0.12) {
+                HStack(spacing: unit * 0.16) {
                     VStack(spacing: unit * 0.04) {
-                        Image(systemName: "trophy.fill")
-                            .font(.system(size: unit * 0.3))
-                            .foregroundStyle(LinearGradient(colors: [.yellow, .orange], startPoint: .top, endPoint: .bottom))
-                            .shadow(color: .yellow.opacity(0.6), radius: 30)
-                            .symbolEffect(.bounce.up, options: .repeat(.periodic(delay: 1.2)), isActive: appeared)
-                            .scaleEffect(appeared ? 1 : 0.1)
-                            .rotationEffect(.degrees(appeared ? 0 : -45))
+                        CardFan(years: [1965, 1985, 1960, 1970], width: unit * 0.42, spread: appeared ? 11 : 0) {
+                            Image(systemName: "trophy.fill")
+                                .font(.system(size: unit * 0.22))
+                                .symbolEffect(.bounce.up, options: .repeat(.periodic(delay: 1.2)), isActive: appeared && !reduceMotion)
+                        }
+                        .scaleEffect(appeared || reduceMotion ? 1 : 0.1)
                         Text(title)
                             .font(.system(size: unit * 0.1, weight: .black, design: .rounded))
                             .lineLimit(1)
@@ -48,39 +48,38 @@ struct WinnerView: View {
                             .font(unit > 450 ? .title3 : .subheadline)
                             .foregroundStyle(.secondary)
                     }
-                    .offset(y: appeared ? 0 : unit * 0.3)
+                    .offset(y: appeared || reduceMotion ? 0 : unit * 0.3)
 
-                    VStack(alignment: .leading, spacing: unit * 0.025) {
+                    // Eight players still leave room for the button.
+                    let row = unit * min(0.12, 0.62 / CGFloat(max(players.count, 1)))
+                    VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(standings.enumerated()), id: \.offset) { rank, player in
-                            HStack(spacing: 12) {
-                                Text(rank < 3 ? ["🥇", "🥈", "🥉"][rank] : "\(rank + 1).")
-                                    .frame(width: unit * 0.08)
+                            HStack(spacing: row * 0.3) {
+                                Text("\(rank + 1)")
+                                    .monospacedDigit()
+                                    .foregroundStyle(rank == 0 ? .yellow : .secondary)
+                                    .frame(width: row * 0.6)
+                                PlayerAvatar(name: player.name, size: row * 0.8)
                                 Text(player.name).lineLimit(1)
                                 Spacer(minLength: 16)
-                                Text("\(player.score)").monospacedDigit().fontWeight(.black)
+                                Text("\(player.score)").monospacedDigit()
                             }
-                            .font(.system(size: unit * 0.05, weight: .semibold, design: .rounded))
+                            .font(.system(size: row * 0.5, weight: .black, design: .rounded))
+                            .frame(height: row)
+                            .accessibilityElement(children: .combine)
                             .opacity(appeared ? 1 : 0)
-                            .offset(x: appeared ? 0 : 60)
+                            .offset(x: appeared || reduceMotion ? 0 : 60)
                             .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.4 + Double(rank) * 0.1), value: appeared)
                         }
-                        Button(action: finish) {
-                            Label("Finish", systemImage: "flag.checkered")
-                                .font(.title2.bold())
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
-                        .tint(.white)
-                        .foregroundStyle(.black)
-                        .padding(.top, unit * 0.03)
-                        .opacity(appeared ? 1 : 0)
-                        .animation(.easeOut.delay(0.9), value: appeared)
+                        Button("Finish", systemImage: "flag.checkered", action: finish)
+                            .buttonStyle(StageButtonStyle(fillsWidth: true))
+                            .padding(.top, unit * 0.04)
+                            .opacity(appeared ? 1 : 0)
+                            .animation(.easeOut.delay(0.9), value: appeared)
                     }
                     .frame(maxWidth: unit * 0.75)
                 }
-                .padding(32)
+                .padding(24)
                 .foregroundStyle(.white)
 
                 ForEach(spots.indices, id: \.self) { index in
@@ -94,6 +93,7 @@ struct WinnerView: View {
         .sensoryFeedback(.success, trigger: appeared)
         .task {
             withAnimation(.spring(response: 0.7, dampingFraction: 0.6)) { appeared = true }
+            guard !reduceMotion else { return }
             for round in 0 ..< 18 {
                 bursts[round % bursts.count] += 1
                 try? await Task.sleep(for: .milliseconds(280))
