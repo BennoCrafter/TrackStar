@@ -81,6 +81,10 @@ struct DatasetDetailView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background { TintedBackground(year: PackCover.year(for: title)) }
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingCards) {
@@ -112,10 +116,13 @@ struct DatasetDetailView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 12) {
-            DatasetIcon(name: title, icon: dataset?.icon ?? remote?.icon, size: 80)
+        VStack(spacing: 14) {
+            PackCover(name: title, icon: dataset?.icon ?? remote?.icon, width: 170)
+                .padding(.top, 36)
+                .padding(.bottom, 12)
             Text(title)
-                .font(.title.bold())
+                .font(.system(.largeTitle, design: .rounded, weight: .black))
+                .multilineTextAlignment(.center)
             if let dataset {
                 Text("\(dataset.songCount) songs")
                     .foregroundStyle(.secondary)
@@ -133,12 +140,9 @@ struct DatasetDetailView: View {
                 do { try Library.activate(dataset.id) } catch { self.error = error.localizedDescription }
             } label: {
                 Label(dataset.isActive ? "Playing" : "Play This Song Pack", systemImage: dataset.isActive ? "checkmark" : "play.fill")
-                    .labelStyle(.titleAndIcon)
                     .frame(minWidth: 200)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
+            .buttonStyle(StageButtonStyle())
             .disabled(dataset.isActive)
         } else {
             Button {
@@ -146,17 +150,14 @@ struct DatasetDetailView: View {
             } label: {
                 Group {
                     if isDownloading {
-                        ProgressView()
+                        ProgressView().tint(.black)
                     } else {
                         Label("Download", systemImage: "arrow.down.circle.fill")
-                            .labelStyle(.titleAndIcon)
                     }
                 }
                 .frame(minWidth: 200)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
+            .buttonStyle(StageButtonStyle())
             .disabled(isDownloading)
         }
     }

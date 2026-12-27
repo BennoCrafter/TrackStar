@@ -102,9 +102,8 @@ private struct NewDatasetRow: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.tint)
                     } else {
-                        DownloadButton(remote: remote)
-                            // Keeps the tap on the button instead of triggering the row's navigation.
-                            .buttonStyle(.borderless)
+                        // Its own button style also keeps the tap from triggering the row's navigation.
+                        PackButton(pack: StorePack(remote: remote))
                     }
                 }
                 .padding(.top, 6)
