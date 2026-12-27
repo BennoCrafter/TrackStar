@@ -164,9 +164,9 @@ enum Library {
     }
 
     /// A dataset only on this device. Its cards are printed by the app (see `CardPrinter`).
-    static func createLocal(displayName: String, songs: [SongEntry]) throws {
+    static func createLocal(displayName: String, icon: String? = nil, songs: [SongEntry]) throws {
         // Lowercase: the id is the host of the card URLs.
-        try save(id: "local-\(UUID().uuidString.lowercased())", displayName: displayName, version: 0, isRemote: false, songs: songs)
+        try save(id: "local-\(UUID().uuidString.lowercased())", displayName: displayName, version: 0, isRemote: false, icon: icon, songs: songs)
     }
 
     // MARK: - Database
