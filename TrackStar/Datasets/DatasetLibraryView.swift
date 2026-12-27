@@ -270,19 +270,12 @@ struct DatasetIcon: View {
     var size: CGFloat = 36
 
     var body: some View {
-        let hash = name.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
-        Group {
-            if let icon, UIImage(systemName: icon) != nil {
-                Image(systemName: icon)
-            } else {
-                Text(icon ?? name.prefix(1).uppercased())
-            }
-        }
+        PackSymbol(name: name, icon: icon)
         .font(.system(size: size * 0.45, weight: .bold, design: .rounded))
         .foregroundStyle(.white)
         .frame(width: size, height: size)
         .background(
-            PeriodGradient.gradient(for: 1950 + hash % 16 * 5),
+            PeriodGradient.gradient(for: PackCover.year(for: name)),
             in: RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
         )
         .accessibilityHidden(true)

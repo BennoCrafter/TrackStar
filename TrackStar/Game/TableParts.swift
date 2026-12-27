@@ -471,16 +471,8 @@ struct TableButton: View {
     }
 
     var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.title2.bold())
-                .padding(.horizontal, 32)
-                .padding(.vertical, 12)
-        }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .tint(tint)
-        .foregroundStyle(.black)
+        Button(title, systemImage: systemImage, action: action)
+            .buttonStyle(StageButtonStyle(tint: tint))
     }
 }
 
