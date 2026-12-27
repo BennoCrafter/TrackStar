@@ -1585,6 +1585,24 @@
         }
       }
     },
+    "game.play" : {
+      "comment" : "Play a game, not music",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        }
+      }
+    },
     "Gap %lld of %lld" : {
       "localizations" : {
         "de" : {
