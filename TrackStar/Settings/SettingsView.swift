@@ -44,7 +44,8 @@ struct SettingsView: View {
     private var musicSection: some View {
         Section {
             MusicServicePicker(selection: $musicService)
-                .listRowInsets(EdgeInsets())
+                // The list clips rows to its own corners, which are rounder than the cards'.
+                .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                 .listRowBackground(Color.clear)
 
             if musicService == .spotify {
@@ -78,10 +79,10 @@ struct SettingsView: View {
     private var partyRulesSection: some View {
         Section {
             Stepper(value: $winningScore, in: 3 ... 30) {
-                LabeledContent {
-                    Text("\(winningScore)").monospacedDigit()
-                } label: {
+                HStack {
                     Label("Cards to Win", systemImage: "trophy")
+                    Spacer()
+                    Text("\(winningScore)").monospacedDigit().foregroundStyle(.secondary)
                 }
             }
 

@@ -67,55 +67,65 @@ struct RootView: View {
     }
 }
 
+/// One big card per game, swiped sideways; the strip below shows them all and jumps to one.
 struct HomeView: View {
     @Binding var mode: GameMode?
     @AppStorage(PartyModel.saveKey) private var savedGame: Data?
     @State private var showingSettings = false
+    @State private var showingLibrary = false
+    @State private var selection: GameMode?
+
+    private var modes: [GameMode] {
+        (savedGame == nil ? [] : [.resumeClassic]) + [
+            .party(.classic), .party(.quickDraw), .party(.jamSession), .party(.yearBet), .party(.higherLower), .cardGame, .online,
+        ]
+    }
+
+    private var current: GameMode {
+        selection ?? modes[0]
+    }
 
     var body: some View {
         NavigationStack {
             ZStack {
-                TintedBackground()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("TrackStar").font(.system(size: 44, weight: .black, design: .rounded))
-                            Text("Guess the release year. Build the timeline.").foregroundStyle(.secondary)
-                        }
-                        .padding(.bottom, 8)
-                        if savedGame != nil {
-                            Button { mode = .resumeClassic } label: {
-                                Label("Continue Classic", systemImage: "play.fill")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
+                TintedBackground(year: current.year)
+                VStack(spacing: 16) {
+                    GeometryReader { geometry in
+                        // Next to each other's edges on a phone, a row of cards on an iPad.
+                        let width = min(geometry.size.width - 56, 400)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(spacing: 14) {
+                                ForEach(modes, id: \.self) { mode in
+                                    ModeCard(mode: mode, savedGame: savedGame) { self.mode = mode }
+                                        .frame(width: width, height: min(geometry.size.height, 640))
+                                        .scrollTransition { content, phase in
+                                            content
+                                                .scaleEffect(phase.isIdentity ? 1 : 0.92)
+                                                .rotationEffect(.degrees(phase.value * 3))
+                                        }
+                                }
                             }
-                            .buttonStyle(.borderedProminent)
-                            .buttonBorderShape(.capsule)
-                            .controlSize(.large)
-                            .tint(.white)
-                            .foregroundStyle(.black)
+                            .scrollTargetLayout()
+                            .frame(height: geometry.size.height)
                         }
-                        side("Side A · Party", detail: "One phone, passed around the room.")
-                        ForEach([PartyMode.classic, .quickDraw, .jamSession, .yearBet]) { party in
-                            modeCard(party.title, tagline: party.tagline, meta: "\(Text(party.playerLabel)) · \(Text(party.length))",
-                                     systemImage: party.systemImage, tint: party.tint, mode: .party(party))
-                        }
-                        side("Side B · Solo, Cards & Online", detail: nil)
-                        modeCard(PartyMode.higherLower.title, tagline: PartyMode.higherLower.tagline, meta: "1 player · Daily Mix",
-                                 systemImage: PartyMode.higherLower.systemImage, tint: PartyMode.higherLower.tint, mode: .party(.higherLower))
-                        modeCard("Card Game", tagline: "Printed cards on the table. Any group.", meta: "Scan, listen, place",
-                                 systemImage: "qrcode.viewfinder", tint: .purple, mode: .cardGame)
-                        modeCard("Play Online", tagline: "Quick Draw, everyone on their own phone.", meta: "Game Center · 2–6 players",
-                                 systemImage: "globe", tint: .blue, mode: .online)
+                        .contentMargins(.horizontal, (geometry.size.width - width) / 2, for: .scrollContent)
+                        .scrollTargetBehavior(.viewAligned)
+                        .scrollPosition(id: $selection, anchor: .center)
+                        .scrollClipDisabled()
                     }
-                    .padding(24)
-                    .frame(maxWidth: 560)
-                    .frame(maxWidth: .infinity)
+                    strip
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .padding(.vertical, 8)
             }
+            .sensoryFeedback(.selection, trigger: current)
+            .navigationTitle("TrackStar")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showingLibrary = true } label: {
+                        Label("Song Packs", systemImage: "square.stack.fill")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
                         Label("Settings", systemImage: "gearshape.fill")
@@ -124,47 +134,165 @@ struct HomeView: View {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingSettings) { SettingsView() }
-        }
-    }
-
-    private func side(_ title: LocalizedStringKey, detail: LocalizedStringKey?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.footnote.weight(.heavy)).textCase(.uppercase).kerning(1.2).foregroundStyle(.secondary)
-            if let detail {
-                Text(detail).font(.footnote).foregroundStyle(.tertiary)
-            }
-        }
-        .padding(.top, 14)
-    }
-
-    private func modeCard(_ title: LocalizedStringKey, tagline: LocalizedStringKey, meta: LocalizedStringKey,
-                          systemImage: String, tint: Color, mode: GameMode) -> some View {
-        Button { self.mode = mode } label: {
-            HStack(spacing: 16) {
-                Image(systemName: systemImage)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 54, height: 54)
-                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    .shadow(color: tint.opacity(0.5), radius: 10, y: 4)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.title3.bold())
-                    Text(tagline).font(.subheadline).foregroundStyle(.secondary)
-                    Text(meta).font(.caption.weight(.medium)).foregroundStyle(tint)
+            .sheet(isPresented: $showingLibrary) { DatasetLibrarySheet() }
+            #if DEBUG
+                .task {
+                    showingLibrary = Demo.opens("store")
+                    showingSettings = Demo.opens("settings")
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
-            }
-            .multilineTextAlignment(.leading)
-            .padding(16)
-            .frame(maxWidth: .infinity)
-            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.08))
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            #endif
         }
-        .buttonStyle(.plain)
+    }
+
+    private var strip: some View {
+        HStack(spacing: 4) {
+            ForEach(modes, id: \.self) { mode in
+                let isCurrent = mode == current
+                Button {
+                    withAnimation(.snappy) { selection = mode }
+                } label: {
+                    Image(systemName: mode.systemImage)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(isCurrent ? .black : .white.opacity(0.7))
+                        .frame(maxWidth: 44, minHeight: 44)
+                        .background(isCurrent ? .white : .clear, in: Circle())
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel(Text(mode.title))
+                .accessibilityAddTraits(isCurrent ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(.white.opacity(0.1), in: Capsule())
+        .padding(.horizontal, 16)
+    }
+}
+
+private struct ModeCard: View {
+    let mode: GameMode
+    let savedGame: Data?
+    let play: () -> Void
+
+    /// "Anna 3 · Ben 2" for the game to continue.
+    private var standings: String? {
+        guard mode == .resumeClassic, let savedGame, let game = try? JSONDecoder().decode(PartySave.self, from: savedGame) else { return nil }
+        return game.players.map { "\($0.name) \($0.score)" }.joined(separator: " · ")
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 36, style: .continuous)
+        Button(action: play) {
+            GeometryReader { geometry in
+                // Lying down (a phone in landscape) the art goes beside the text.
+                let isWide = geometry.size.height < 380
+                let layout = isWide ? AnyLayout(HStackLayout(spacing: 20)) : AnyLayout(VStackLayout(spacing: 12))
+                layout {
+                    ModeArt(mode: mode, size: isWide ? geometry.size.height * 0.62 : min(geometry.size.width * 0.74, geometry.size.height * 0.44))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(mode.title)
+                            .font(.system(size: 34, weight: .black, design: .rounded))
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(2)
+                        Group {
+                            if let standings {
+                                Text(standings)
+                            } else {
+                                Text(mode.tagline)
+                            }
+                        }
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .lineLimit(2)
+                        Text(mode.meta)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                        Label(mode == .resumeClassic ? String(localized: "Continue")
+                            : String(localized: "game.play", defaultValue: "Play", comment: "Play a game, not music"), systemImage: "play.fill")
+                            .font(.title3.bold())
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background(.white, in: Capsule())
+                            .padding(.top, 6)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(24)
+            }
+            .foregroundStyle(.white)
+            .background {
+                ZStack {
+                    PeriodGradient.gradient(for: mode.year)
+                    ForEach(1 ..< 8) { ring in
+                        Circle()
+                            .stroke(.white.opacity(0.07), lineWidth: 2)
+                            .frame(width: CGFloat(ring) * 110)
+                            .offset(y: -90)
+                    }
+                }
+            }
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(.white.opacity(0.14)) }
+            .contentShape(shape)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+extension GameMode {
+    var title: LocalizedStringKey {
+        switch self {
+        case let .party(party): party.title
+        case .resumeClassic: "Continue Classic"
+        case .cardGame: "Card Game"
+        case .online: "Play Online"
+        }
+    }
+
+    var tagline: LocalizedStringKey {
+        switch self {
+        case let .party(party): party.tagline
+        case .resumeClassic: PartyMode.classic.tagline
+        case .cardGame: "Printed cards on the table. Any group."
+        case .online: "Quick Draw, everyone on their own phone."
+        }
+    }
+
+    var meta: LocalizedStringKey {
+        switch self {
+        case .party(.higherLower): "1 player · Daily Mix"
+        case let .party(party): "\(Text(party.playerLabel)) · \(Text(party.length))"
+        case .resumeClassic: "Saved after every turn"
+        case .cardGame: "Scan, listen, place"
+        case .online: "Game Center · 2–6 players"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case let .party(party): party.systemImage
+        case .resumeClassic: "play.fill"
+        case .cardGame: "qrcode.viewfinder"
+        case .online: "globe"
+        }
+    }
+
+    /// The card period whose colors the game wears.
+    var year: Int {
+        switch self {
+        case .party(.classic): 1985
+        case .party(.quickDraw): 1960
+        case .party(.jamSession): 1990
+        case .party(.yearBet): 1980
+        case .party(.higherLower): 2010
+        case .resumeClassic: 2000
+        case .cardGame: 1950
+        case .online: 2015
+        }
     }
 }
 

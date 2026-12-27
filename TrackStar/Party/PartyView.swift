@@ -50,7 +50,7 @@ struct PartyTableView: View {
 
     var body: some View {
         ZStack {
-            TintedBackground(year: revealedYear)
+            TintedBackground(year: revealedYear ?? GameMode.party(.classic).year)
             GeometryReader { geometry in
                 content(geometry.size)
                     .frame(width: geometry.size.width, height: geometry.size.height)
@@ -125,7 +125,7 @@ struct PartyTableView: View {
         let titleFont: Font = unit > 450 ? .largeTitle.bold() : .title2.bold()
         switch party.phase {
         case .ready:
-            ready(titleFont: titleFont)
+            ready(unit: unit)
         case let .listening(turn):
             VStack(spacing: 16) {
                 Text("\(party.game.players[turn.player].name)'s song").font(titleFont)
@@ -141,13 +141,13 @@ struct PartyTableView: View {
                 .environment(\.hidesYears, party.game.wild == .blackout)
                 .overlay(alignment: .topLeading) {
                     Button(action: party.keepListening) {
-                        Label("Song", systemImage: "chevron.backward")
+                        Image(systemName: "chevron.backward")
                             .font(.headline)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(.white.opacity(0.12), in: Capsule())
+                            .frame(width: 44, height: 44)
+                            .background(.white.opacity(0.15), in: Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableStyle())
+                    .accessibilityLabel("Back to the song")
                 }
         case let .challenge(turn):
             challenge(turn, unit: unit, titleFont: titleFont)
@@ -183,16 +183,23 @@ struct PartyTableView: View {
         party.game.players[player].isRookie ? party.card?.year : nil
     }
 
-    private func ready(titleFont: Font) -> some View {
+    private func ready(unit: CGFloat) -> some View {
         let player = party.current
-        return VStack(spacing: 20) {
-            Text("\(player.name)'s turn")
-                .font(.system(size: 56, weight: .black, design: .rounded))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text("Pass the phone. First to \(PartyModel.winningScore) cards wins.")
-                .font(.title3)
-                .foregroundStyle(.secondary)
+        return VStack(spacing: 14) {
+            HStack(spacing: 20) {
+                PlayerAvatar(name: player.name, size: unit * 0.26)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(player.name)'s turn")
+                        .font(.system(size: unit * 0.16, weight: .black, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text("Pass the phone. First to \(PartyModel.winningScore) cards wins.")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxHeight: .infinity)
+            TimelineRow(cards: player.timeline, cardWidth: unit * 0.28)
             HStack(spacing: 16) {
                 TableButton(party.game.played.count > party.game.players.count ? "Next Song" : "Start",
                             systemImage: "play.fill", action: party.draw)
@@ -206,14 +213,16 @@ struct PartyTableView: View {
     private func challenge(_ turn: ClassicTurn, unit: CGFloat, titleFont: Font) -> some View {
         let timeline = party.game.players[turn.player].timeline
         let challengers = party.game.players.indices.filter { party.canChallenge($0, in: turn) }
-        return VStack(spacing: 16) {
-            HStack(spacing: 24) {
+        return VStack(spacing: 10) {
+            HStack(spacing: 20) {
                 Countdown(seconds: PartyModel.challengeSeconds, done: party.noChallenge)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Challenge?").font(titleFont)
                     Text(party.game.wild == .freeChallenges ? "Free this round. Tap your name." : "Think it goes elsewhere? Spend a star.")
                         .font(.headline)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 Spacer(minLength: 0)
                 Button("No Challenge", action: party.noChallenge)
@@ -225,23 +234,24 @@ struct PartyTableView: View {
             HStack(spacing: 12) {
                 ForEach(challengers, id: \.self) { index in
                     Button { party.challenge(by: index) } label: {
-                        VStack(spacing: 2) {
+                        VStack(spacing: 4) {
+                            PlayerAvatar(name: party.game.players[index].name, size: unit * 0.12)
                             Text(party.game.players[index].name).font(.title3.bold()).lineLimit(1)
                             Text(String(repeating: "★", count: party.game.players[index].stars))
                                 .font(.caption)
                                 .foregroundStyle(.yellow)
                         }
                         .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                        .frame(minWidth: 120)
-                        .background(.orange.opacity(0.35), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .padding(.vertical, 8)
+                        .frame(minWidth: 110)
+                        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableStyle())
                 }
             }
             .frame(maxHeight: .infinity)
             if let card = party.card, let slot = turn.slot {
-                TimelineRow(cards: timeline.inserting(card, at: slot), cardWidth: unit * 0.3, hidden: card.id)
+                TimelineRow(cards: timeline.inserting(card, at: slot), cardWidth: unit * 0.27, hidden: card.id)
                     .environment(\.hidesYears, party.game.wild == .blackout)
             }
         }

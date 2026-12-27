@@ -11,6 +11,7 @@ struct TrackStarApp: App {
         #if DEBUG
             checkCardCodes()
             checkPlacement()
+            checkDecades()
         #endif
         do {
             try prepareDependencies {

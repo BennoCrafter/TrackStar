@@ -75,7 +75,10 @@ final class JamSessionModel {
     }
 
     func draw() {
-        guard let next = deck.draw(played: &played, keep: timeline) else { return }
+        guard let next = deck.draw(played: &played, keep: timeline) else {
+            phase = .over // every song is in the timeline
+            return
+        }
         card = next
         music.limit = difficulty == .stadium ? 10 : nil
         phase = .listening
@@ -162,18 +165,20 @@ private struct JamTableView: View {
 
     var body: some View {
         ZStack {
-            TintedBackground(year: revealedYear)
-            GeometryReader { geometry in
-                content(geometry.size)
-                    .frame(width: geometry.size.width, height: geometry.size.height)
+            TintedBackground(year: revealedYear ?? GameMode.party(.jamSession).year)
+            VStack(spacing: 0) {
+                header.zIndex(-1) // the light falls behind the cards and buttons
+                GeometryReader { geometry in
+                    content(geometry.size)
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 8)
+                .transition(.blurReplace)
+                .id(jam.phase)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
-            .transition(.blurReplace)
-            .id(jam.phase)
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.85), value: jam.phase)
-        .safeAreaInset(edge: .top) { header }
         .environment(\.albumOrder, jam.deck.albumOrder)
         .sensoryFeedback(trigger: jam.phase) { _, phase in
             if case let .revealed(_, correct, _) = phase { return correct ? .success : .error }
@@ -185,22 +190,19 @@ private struct JamTableView: View {
     private var header: some View {
         HStack(spacing: 16) {
             PlayerBar(chips: [], close: close).fixedSize()
-            if jam.phase != .ready {
-                Label("DJ: \(jam.players[jam.dj])", systemImage: "headphones")
-                    .font(.headline)
-                Spacer()
+            if jam.phase != .ready, jam.phase != .over {
+                HStack(spacing: 8) {
+                    PlayerAvatar(name: jam.players[jam.dj], size: 32)
+                    Text("DJ: \(jam.players[jam.dj])").font(.headline).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                StageLights(lives: jam.lives)
                 Text("Run \(jam.run) · Best \(jam.best)")
                     .font(.headline.monospacedDigit())
                     .contentTransition(.numericText())
-                HStack(spacing: 4) {
-                    ForEach(0 ..< JamSessionModel.maxLives, id: \.self) { index in
-                        Image(systemName: index < jam.lives ? "heart.fill" : "heart")
-                            .foregroundStyle(index < jam.lives ? .red : .white.opacity(0.3))
-                            .symbolEffect(.bounce, value: jam.lives)
-                    }
-                }
-                .font(.title3)
-                .accessibilityLabel("\(jam.lives) lives")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 Spacer()
             }
@@ -214,36 +216,31 @@ private struct JamTableView: View {
         let titleFont: Font = unit > 450 ? .largeTitle.bold() : .title2.bold()
         switch jam.phase {
         case .ready:
-            VStack(spacing: 20) {
-                Text("Jam Session").font(.system(size: 48, weight: .black, design: .rounded))
-                Text("One timeline for everyone. Best run: \(jam.best)").foregroundStyle(.secondary)
-                HStack(spacing: 12) {
-                    ForEach(JamSessionModel.Difficulty.allCases) { level in
-                        Button { jam.difficulty = level } label: {
-                            VStack(spacing: 4) {
-                                Text(level.title).font(.title3.bold())
-                                Text(level.detail).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                            }
-                            .padding(14)
-                            .frame(width: 190, height: 90)
-                            .background(.white.opacity(jam.difficulty == level ? 0.3 : 0.1), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .strokeBorder(.white.opacity(jam.difficulty == level ? 0.8 : 0), lineWidth: 2)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .sensoryFeedback(.selection, trigger: jam.difficulty)
-                TableButton("Start", systemImage: "play.fill", action: jam.start)
-            }
+            difficulty(unit: unit)
         case .listening:
-            VStack(spacing: 16) {
-                Text("\(jam.players[jam.dj]) is the DJ").font(titleFont)
-                ListeningDeck(music: jam.music, cardWidth: unit * 0.55, eraHint: hint,
-                              allowsReplay: jam.difficulty != .stadium, onCard: jam.startPlacing)
-                TableButton("Place It", systemImage: "rectangle.stack.badge.plus", action: jam.startPlacing)
+            HStack(spacing: unit * 0.14) {
+                Button(action: jam.startPlacing) {
+                    // The record sticks out of its sleeve.
+                    VinylRecord(size: unit * 0.74, year: hint, isSpinning: jam.music.isPlaying)
+                        .padding(.leading, unit * 0.4)
+                        .overlay(alignment: .leading) {
+                            MysteryCard(width: unit * 0.66, isPlaying: jam.music.isPlaying, track: jam.music.track, eraHint: hint)
+                        }
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Place It")
+                VStack(alignment: .leading, spacing: unit * 0.07) {
+                    Text("\(jam.players[jam.dj]) is the DJ").font(titleFont).lineLimit(2).minimumScaleFactor(0.6)
+                    HStack(spacing: 16) {
+                        RoundButton(systemImage: jam.music.isPlaying ? "pause.fill" : "play.fill",
+                                    label: jam.music.isPlaying ? "Pause" : "Play", action: jam.music.togglePlayback)
+                        if jam.difficulty != .stadium {
+                            RoundButton(systemImage: "gobackward", label: "Replay", action: jam.music.replay)
+                        }
+                    }
+                    TableButton("Place It", systemImage: "rectangle.stack.badge.plus", action: jam.startPlacing)
+                }
+                .frame(maxWidth: 340, alignment: .leading)
             }
         case .placing:
             GapPicker(timeline: jam.timeline, cardWidth: unit * 0.3, title: String(localized: "Where does it go? Decide together."),
@@ -258,12 +255,12 @@ private struct JamTableView: View {
             if let card = jam.card {
                 VStack(spacing: 16) {
                     HStack(spacing: 24) {
-                        FlipCard(track: card, width: unit * 0.4)
+                        FlipCard(track: card, width: unit * 0.42)
                         VStack(alignment: .leading, spacing: 10) {
-                            Label(correct ? "Right!" : "Wrong spot: −1 life", systemImage: correct ? "checkmark.circle.fill" : "heart.slash.fill")
+                            Label(correct ? "Right!" : "Wrong spot: −1 life", systemImage: correct ? "checkmark.circle.fill" : "lightbulb.slash.fill")
                                 .foregroundStyle(correct ? .green : .red)
                             if named {
-                                Label("Named it: +1 life", systemImage: "heart.fill").font(.title3.bold()).foregroundStyle(.pink)
+                                Label("Named it: +1 life", systemImage: "lightbulb.fill").font(.title3.bold()).foregroundStyle(.yellow)
                             }
                             TableButton(jam.lives > 0 ? "Next Song" : "See the Result", systemImage: "forward.fill", action: jam.next)
                         }
@@ -276,19 +273,114 @@ private struct JamTableView: View {
                 }
             }
         case .over:
-            VStack(spacing: 16) {
-                Image(systemName: "music.note.house.fill").font(.system(size: 60)).foregroundStyle(.teal)
-                Text("The deck wins").font(.system(size: 44, weight: .black, design: .rounded))
-                Text("You built a run of \(jam.run) cards. Best: \(jam.best).").font(.title3).foregroundStyle(.secondary)
-                HStack(spacing: 16) {
-                    TableButton("Play Again", systemImage: "arrow.clockwise", action: jam.playAgain)
-                    TableButton("Finish", systemImage: "flag.checkered", tint: .white.opacity(0.6), action: close)
+            HStack(spacing: unit * 0.12) {
+                VinylRecord(size: unit * 0.85, year: jam.timeline.last?.year, isSpinning: jam.lives > 0)
+                VStack(alignment: .leading, spacing: unit * 0.04) {
+                    Text(jam.lives > 0 ? "You beat the deck!" : "The deck wins")
+                        .font(.system(size: unit * 0.13, weight: .black, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text("You built a run of \(jam.run) cards. Best: \(jam.best).").font(.title3).foregroundStyle(.secondary)
+                    HStack(spacing: 16) {
+                        TableButton("Play Again", systemImage: "arrow.clockwise", action: jam.playAgain)
+                        TableButton("Finish", systemImage: "flag.checkered", tint: .white.opacity(0.6), action: close)
+                    }
                 }
             }
         }
     }
 
+    // MARK: - Difficulty
+
+    private func difficulty(unit: CGFloat) -> some View {
+        VStack(spacing: unit * 0.05) {
+            VStack(spacing: 2) {
+                Text("How big is the stage?").font(.system(size: unit * 0.11, weight: .black, design: .rounded))
+                Text("One timeline for everyone. Best run: \(jam.best)").font(.subheadline).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 14) {
+                ForEach(JamSessionModel.Difficulty.allCases) { level in
+                    let isPicked = jam.difficulty == level
+                    let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    Button {
+                        withAnimation(.snappy) { jam.difficulty = level }
+                    } label: {
+                        VStack(spacing: 8) {
+                            StageLights(lives: level.lives, count: level.lives, lamp: 18, beam: unit * 0.4)
+                            Spacer(minLength: 0)
+                            Text(level.title).font(.system(.title2, design: .rounded, weight: .black))
+                            Text(level.detail)
+                                .font(.footnote.weight(.medium))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(3)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: 230)
+                        .frame(height: unit * 0.5)
+                        .background(PeriodGradient.gradient(for: [.chill: 1965, .gig: 1985, .stadium: 1960][level]), in: shape)
+                        .clipShape(shape)
+                        .overlay { shape.strokeBorder(.white, lineWidth: isPicked ? 4 : 0) }
+                        .opacity(isPicked ? 1 : 0.55)
+                        .scaleEffect(isPicked ? 1 : 0.94)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityAddTraits(isPicked ? .isSelected : [])
+                }
+            }
+            .sensoryFeedback(.selection, trigger: jam.difficulty)
+            TableButton("Start", systemImage: "play.fill", action: jam.start)
+        }
+    }
+
     private var hint: Int? {
         jam.difficulty == .chill ? jam.card?.year : nil
+    }
+}
+
+/// The lives: spotlights over the stage. Each one lost goes dark.
+private struct StageLights: View {
+    let lives: Int
+    var count = JamSessionModel.maxLives
+    var lamp: CGFloat = 24
+    /// How far the light falls.
+    var beam: CGFloat = 300
+
+    var body: some View {
+        HStack(spacing: lamp * 0.5) {
+            ForEach(0 ..< count, id: \.self) { index in
+                let isOn = index < lives
+                UnevenRoundedRectangle(topLeadingRadius: lamp * 0.45, bottomLeadingRadius: lamp * 0.1,
+                                       bottomTrailingRadius: lamp * 0.1, topTrailingRadius: lamp * 0.45)
+                    .fill(isOn ? AnyShapeStyle(Color.yellow.gradient) : AnyShapeStyle(.white.opacity(0.18)))
+                    .frame(width: lamp, height: lamp)
+                    .background(alignment: .top) {
+                        Beam()
+                            .fill(LinearGradient(colors: [.yellow.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom))
+                            .frame(width: beam * 0.4, height: beam)
+                            .offset(y: lamp)
+                            .opacity(isOn ? 1 : 0)
+                            .allowsHitTesting(false)
+                    }
+                    // Fanned out, the middle one straight down.
+                    .rotationEffect(.degrees(Double(count - 1) / 2 * 9 - Double(index) * 9), anchor: .top)
+            }
+        }
+        .animation(.easeOut(duration: 0.5), value: lives)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(lives) lives")
+    }
+}
+
+/// A cone of light, narrow at the lamp.
+private struct Beam: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.midX - rect.width * 0.08, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX + rect.width * 0.08, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+        }
     }
 }
